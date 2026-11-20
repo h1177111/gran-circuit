@@ -39,11 +39,13 @@
     HEIGHT: 720,
     FPS: 60,
     ROAD_WIDTH: 2000,
+    CAR_WORLD_WIDTH: 500,   // AI car width in world units (raise to make AI cars bigger)
+    PLAYER_CAR_SCALE: 2.1,  // player car size multiplier (raise to make your car bigger)
     SEGMENT_LENGTH: 200,
     RUMBLE_LENGTH: 3,
     CAMERA_HEIGHT: 1000,
     CAMERA_DEPTH: 1 / Math.tan((100 / 2) * Math.PI / 180), // ~0.839
-    DRAW_DISTANCE: 220,
+    DRAW_DISTANCE: 300,
     LANES: 3,
     MAX_SPEED: 12000,        // internal units/sec (~240 km/h)
     ACCEL: 5200,
@@ -52,7 +54,9 @@
     OFFROAD_DECEL: -6500,
     OFFROAD_MAX_SPEED: 4800,
     CENTRIFUGAL: 0.32,
-    STEER_SPEED: 2.2
+    STEER_SPEED: 2.2,
+    TOTAL_LAPS: 3,
+    AI_COUNT: 6
   };
 
   const COLORS = {
@@ -68,6 +72,75 @@
     RUMBLE_DARK: '#f1faee',
     LANE: '#ffffff'
   };
+
+  // =========================================================================
+  // SETTINGS, PALETTES, GEARS
+  // =========================================================================
+  const settings = { track: 0, difficulty: 1, traction: 1, manual: false };
+  let paused = false;
+
+  const DIFFICULTY = [
+    { name: 'EASY',   aiSpeed: 0.86, lookahead: 600,  steer: 2.2 },
+    { name: 'NORMAL', aiSpeed: 1.00, lookahead: 750,  steer: 3.0 },
+    { name: 'HARD',   aiSpeed: 1.12, lookahead: 1000, steer: 4.0 }
+  ];
+  // push = how much of the curve force still pushes you outward (1 = full)
+  const TRACTION = [
+    { name: 'OFF',  push: 1.0 },
+    { name: 'LOW',  push: 0.65 },
+    { name: 'HIGH', push: 0.35 }
+  ];
+
+  const PALETTES = [
+    { // 0 coast
+      SKY_TOP: '#1a5fb4', SKY_BOT: '#8ecae6', HILLS_FAR: '#3b6e5c', HILLS_NEAR: '#2d5a47',
+      GRASS_LIGHT: '#2e8b57', GRASS_DARK: '#247346', ROAD_LIGHT: '#555555', ROAD_DARK: '#4a4a4a',
+      RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
+    },
+    { // 1 alpine (snow)
+      SKY_TOP: '#274c77', SKY_BOT: '#a9d6e5', HILLS_FAR: '#7d8a99', HILLS_NEAR: '#5b6675',
+      GRASS_LIGHT: '#e8eef2', GRASS_DARK: '#d3dde4', ROAD_LIGHT: '#5a5d63', ROAD_DARK: '#505359',
+      RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
+    },
+    { // 2 canyon (desert sunset)
+      SKY_TOP: '#c8553d', SKY_BOT: '#f6bd60', HILLS_FAR: '#a65a3f', HILLS_NEAR: '#7f3f2c',
+      GRASS_LIGHT: '#d4a259', GRASS_DARK: '#c4924a', ROAD_LIGHT: '#5b5550', ROAD_DARK: '#524c47',
+      RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
+    }
+  ];
+
+  // Gears: top speed of each gear as a fraction of MAX_SPEED (last is >1 so max speed is reachable)
+  const GEAR_TOPS = [0.18, 0.34, 0.50, 0.66, 0.83, 1.06].map(f => f * CONFIG.MAX_SPEED);
+  function gearLow(g) { return g <= 1 ? 0 : GEAR_TOPS[g - 2] * 0.62; }
+  function gearRpm(g, speed) {
+    const lo = gearLow(g), hi = GEAR_TOPS[g - 1];
+    return 0.2 + 0.8 * Math.max(0, Math.min(1, (speed - lo) / (hi - lo)));
+  }
+
+  // Track data: [enter, hold, leave, curve, hill]. Add a new object here to add a circuit.
+  const TRACKS = [
+    { name: 'COAST LOOP', close: -1.5, road: [
+      [25, 40, 25, 0, 0], [20, 40, 20, 2.5, 20], [20, 30, 20, 0, -15], [25, 50, 25, -3.5, 0],
+      [15, 25, 15, 4.0, 25], [20, 40, 20, -2.0, -30], [15, 30, 15, 2.5, 0], [20, 50, 20, 0, 0]
+    ]},
+    { name: 'ALPINE PASS', close: -1.0, road: [
+      [20, 40, 20, 0, 0], [25, 35, 25, 3.0, 18], [15, 20, 15, -3.5, 25], [15, 20, 15, 3.8, -10],
+      [20, 30, 20, -2.5, 30], [20, 50, 20, 0, -25], [25, 40, 25, 4.0, 20], [20, 25, 20, -4.0, -20],
+      [15, 30, 15, 2.0, 35], [25, 45, 25, -3.0, -40], [20, 60, 20, 0, -10], [20, 30, 20, 3.2, 15],
+      [15, 25, 15, -2.8, 0]
+    ]},
+    { name: 'CANYON RUN', close: 0, road: [
+      [30, 80, 30, 0, 0], [30, 60, 30, 2.0, 10], [30, 70, 30, -2.0, -10], [20, 30, 20, 4.5, 0],
+      [20, 30, 20, -4.5, 15], [30, 100, 30, 0, -15], [25, 50, 25, 3.0, 0], [25, 50, 25, -3.0, 20],
+      [20, 40, 20, 0, -20], [30, 50, 30, 2.5, 0]
+    ]}
+  ];
+
+  // =========================================================================
+  // CANVAS (declared early: input handlers below use it at load time)
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
 
   // =========================================================================
   // INPUT
@@ -92,6 +165,45 @@
       brake: keys['Space']
     };
   }
+
+  window.addEventListener('keydown', (e) => {
+    const c = e.code;
+    if (race.state === 'setup') {
+      if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') loadTrack(Number(c.slice(-1)) - 1);
+      else if (c === 'KeyF') settings.difficulty = (settings.difficulty + 1) % DIFFICULTY.length;
+      else if (c === 'KeyG') settings.traction = (settings.traction + 1) % TRACTION.length;
+      else if (c === 'KeyT') settings.manual = !settings.manual;
+      else if (c === 'Enter') restartRace();
+      return;
+    }
+    if (c === 'KeyP' && (race.state === 'racing' || race.state === 'countdown')) {
+      paused = !paused;
+      return;
+    }
+    if (c === 'Escape' && (paused || race.state === 'finished')) {
+      goToSetup();
+      return;
+    }
+    if (race.state === 'racing' && !paused && settings.manual && !e.repeat) {
+      if (c === 'KeyE' && player.gear < 6) player.gear++;
+      if (c === 'KeyQ' && player.gear > 1) player.gear--;
+    }
+    if (race.state === 'finished' && (c === 'Enter' || c === 'KeyR')) {
+      restartRace();
+    }
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (race.state === 'finished') {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (CONFIG.WIDTH / rect.width);
+      const y = (e.clientY - rect.top) * (CONFIG.HEIGHT / rect.height);
+      if (x >= CONFIG.WIDTH / 2 - 120 && x <= CONFIG.WIDTH / 2 + 120 &&
+          y >= CONFIG.HEIGHT - 120 && y <= CONFIG.HEIGHT - 64) {
+        restartRace();
+      }
+    }
+  });
 
   // =========================================================================
   // TRACK DATA
@@ -133,22 +245,61 @@
     }
   }
 
-  function buildTestTrack() {
+  function buildTrack(def) {
     segments.length = 0;
-    addRoad(25, 40, 25, 0, 0);        // Start straight
-    addRoad(20, 40, 20, 2.5, 20);     // Right uphill
-    addRoad(20, 30, 20, 0, -15);      // Downhill straight
-    addRoad(25, 50, 25, -3.5, 0);     // Sweeping left
-    addRoad(15, 25, 15, 4.0, 25);     // Tight right climb
-    addRoad(20, 40, 20, -2.0, -30);   // Left descent
-    addRoad(15, 30, 15, 2.5, 0);      // Right kink
-    addRoad(20, 50, 20, 0, 0);        // Back straight
+    for (const r of def.road) addRoad(r[0], r[1], r[2], r[3], r[4]);
 
-    // Close loop smoothly to y=0
+    // Close loop smoothly back to y=0
     const remainingY = -lastY() / CONFIG.SEGMENT_LENGTH;
-    addRoad(20, 30, 20, -1.5, remainingY);
+    addRoad(20, 30, 20, def.close, remainingY);
 
     trackLength = segments.length * CONFIG.SEGMENT_LENGTH;
+    buildMinimap();
+  }
+
+  // Minimap: a closed loop whose bends follow the track's curves (stylised, not exact)
+  const minimap = { pts: [], minX: 0, minY: 0, scale: 1 };
+  function buildMinimap() {
+    const N = segments.length, K = 0.004;
+    const thetas = segments.map(sg => sg.curve * K);
+    const total = thetas.reduce((a, b) => a + b, 0);
+    const c = (2 * Math.PI - total) / N;      // make the loop turn 360 degrees overall
+    let x = 0, y = 0, th = 0;
+    const raw = [{ x: 0, y: 0 }];
+    for (let i = 0; i < N; i++) {
+      th += thetas[i] + c;
+      x += Math.cos(th); y += Math.sin(th);
+      raw.push({ x: x, y: y });
+    }
+    const ex = x, ey = y;                      // spread the closing error over the whole loop
+    raw.forEach((pt, i) => { pt.x -= ex * i / N; pt.y -= ey * i / N; });
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    raw.forEach(pt => {
+      minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+      minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+    });
+    minimap.pts = raw;
+    minimap.minX = minX; minimap.minY = minY;
+    minimap.scale = 1 / Math.max(1, maxX - minX, maxY - minY);
+    minimap.w = (maxX - minX) * minimap.scale;
+    minimap.h = (maxY - minY) * minimap.scale;
+  }
+
+  function applyPalette(i) { Object.assign(COLORS, PALETTES[i]); }
+
+  function loadTrack(i) {
+    settings.track = i;
+    buildTrack(TRACKS[i]);
+    applyPalette(i);
+    paused = false;
+    restartRace();
+    race.state = 'setup';
+  }
+
+  function goToSetup() {
+    paused = false;
+    restartRace();
+    race.state = 'setup';
   }
 
   function findSegment(z) {
@@ -160,8 +311,6 @@
   // =========================================================================
   // ROAD RENDERER
   // =========================================================================
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
 
   function project(p, cameraX, cameraY, cameraZ) {
     p.camera.x = (p.world.x || 0) - cameraX;
@@ -245,11 +394,12 @@
 
   function drawPlayerCar(steerDir, speedRatio) {
     const cx = CONFIG.WIDTH / 2;
-    const cy = CONFIG.HEIGHT - 95 + (speedRatio > 0.1 ? Math.sin(Date.now() * 0.04) * 1.5 : 0);
+    const cy = CONFIG.HEIGHT - 85 + (speedRatio > 0.1 ? Math.sin(Date.now() * 0.04) * 1.5 : 0);
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(steerDir * 0.05);
+    ctx.scale(CONFIG.PLAYER_CAR_SCALE, CONFIG.PLAYER_CAR_SCALE);
 
     // Shadow
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -304,6 +454,59 @@
     ctx.restore();
   }
 
+  function drawCarSprite(cx, cy, scale, color, braking) {
+    const w = CONFIG.CAR_WORLD_WIDTH * scale * CONFIG.WIDTH * 0.5;
+    const h = (CONFIG.CAR_WORLD_WIDTH * 76 / 136) * scale * CONFIG.WIDTH * 0.5;
+    if (w < 1 || h < 1) return;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    const s = w / 136;
+    ctx.scale(s, s);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 76, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rear tyres
+    ctx.fillStyle = '#181818';
+    ctx.fillRect(-70, -24, 22, 24);
+    ctx.fillRect(48, -24, 22, 24);
+
+    // Lower bumper
+    ctx.fillStyle = '#222222';
+    ctx.fillRect(-62, -20, 124, 16);
+
+    // Main body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-64, -18);
+    ctx.lineTo(-52, -48);
+    ctx.lineTo(52, -48);
+    ctx.lineTo(64, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cabin / rear window
+    ctx.fillStyle = '#1d3557';
+    ctx.beginPath();
+    ctx.moveTo(-42, -48);
+    ctx.lineTo(-30, -68);
+    ctx.lineTo(30, -68);
+    ctx.lineTo(42, -48);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tail lights
+    ctx.fillStyle = braking ? '#ff4d4d' : '#9b1c1c';
+    ctx.fillRect(-54, -38, 20, 9);
+    ctx.fillRect(34, -38, 20, 9);
+
+    ctx.restore();
+  }
+
   function render() {
     ctx.clearRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
 
@@ -331,21 +534,202 @@
       dx += seg.curve;
 
       if (seg.p1.camera.z <= CONFIG.CAMERA_DEPTH || seg.p2.screen.y >= seg.p1.screen.y || seg.p2.screen.y >= maxy) {
+        seg.clip = maxy;
         continue;
       }
 
       drawSegment(seg.p1, seg.p2, seg.color);
+      seg.clip = maxy;
       maxy = seg.p2.screen.y;
     }
 
+    // Draw AI cars back-to-front
+    for (let n = CONFIG.DRAW_DISTANCE - 1; n >= 0; n--) {
+      const seg = segments[(baseSegment.index + n) % segments.length];
+      for (let i = 0; i < aiCars.length; i++) {
+        const car = aiCars[i];
+        const carSeg = findSegment(car.z);
+        if (carSeg.index === seg.index) {
+          const percent = (((car.z % CONFIG.SEGMENT_LENGTH) + CONFIG.SEGMENT_LENGTH) % CONFIG.SEGMENT_LENGTH) / CONFIG.SEGMENT_LENGTH;
+          const spriteScale = seg.p1.screen.scale + (seg.p2.screen.scale - seg.p1.screen.scale) * percent;
+          const spriteX = (seg.p1.screen.x + (seg.p2.screen.x - seg.p1.screen.x) * percent) +
+                          (spriteScale * car.x * CONFIG.ROAD_WIDTH * CONFIG.WIDTH / 2);
+          const spriteY = seg.p1.screen.y + (seg.p2.screen.y - seg.p1.screen.y) * percent;
+
+          const spriteH = (CONFIG.CAR_WORLD_WIDTH * 76 / 136) * spriteScale * CONFIG.WIDTH * 0.5;
+          // Draw if any part of the car is above the hill/road clip line (it gets clipped below).
+          // Old check used the car's base only, which flickered when far-away segments were skipped.
+          if (spriteScale > 0 && spriteY - spriteH < seg.clip) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, CONFIG.WIDTH, seg.clip);
+            ctx.clip();
+            drawCarSprite(spriteX, spriteY, spriteScale, car.color, false);
+            ctx.restore();
+          }
+        }
+      }
+    }
+
     drawPlayerCar(player.steerVisual, player.speed / CONFIG.MAX_SPEED);
-    drawSpeedHUD();
+    if (race.state === 'setup') {
+      drawSetupScreen();
+    } else {
+      drawRaceHUD();
+      if (paused) drawPause();
+    }
   }
 
   // =========================================================================
-  // HUD (Simple Speed Display)
+  // HUD (Speed, Lap, Position, Countdown, Results)
   // =========================================================================
-  function drawSpeedHUD() {
+  function formatTime(sec) {
+    if (sec === null || sec === undefined) return '--:--.--';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    const ms = Math.floor((sec * 100) % 100);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
+  }
+
+  function drawGearAndTach() {
+    // Gear box (left of the speedometer)
+    const gx = CONFIG.WIDTH - 296, gy = CONFIG.HEIGHT - 90;
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(gx, gy, 64, 64);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(gx, gy, 64, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 40px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(player.gear), gx + 32, gy + 44);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(settings.manual ? 'MANUAL' : 'AUTO', gx + 32, gy + 14);
+
+    // Tachometer bar (above speedometer)
+    const tx = CONFIG.WIDTH - 296, ty = CONFIG.HEIGHT - 112, tw = 266, th = 14;
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(tx, ty, tw, th + 6);
+    const blocks = 24, bw = (tw - 8) / blocks;
+    const lit = Math.round(player.rpm * blocks);
+    for (let i = 0; i < blocks; i++) {
+      const f = i / blocks;
+      ctx.fillStyle = i < lit ? (f > 0.82 ? '#ef233c' : f > 0.62 ? '#ffd166' : '#3a86ff') : 'rgba(255,255,255,0.12)';
+      ctx.fillRect(tx + 4 + i * bw, ty + 3, bw - 2, th);
+    }
+  }
+
+  function drawMinimap() {
+    const bx = 30, by = 112, bw = 150, bh = 130, pad = 14;
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, bw, bh);
+    if (minimap.pts.length < 2) return;
+
+    const fit = Math.min((bw - pad * 2), (bh - pad * 2));
+    const ox = bx + (bw - minimap.w * fit) / 2;
+    const oy = by + (bh - minimap.h * fit) / 2;
+    const toX = (pt) => ox + (pt.x - minimap.minX) * minimap.scale * fit;
+    const toY = (pt) => oy + (pt.y - minimap.minY) * minimap.scale * fit;
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    const n = minimap.pts.length;
+    for (let i = 0; i < n; i += 3) {
+      const pt = minimap.pts[i];
+      if (i === 0) ctx.moveTo(toX(pt), toY(pt)); else ctx.lineTo(toX(pt), toY(pt));
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    const dot = (z, color, r) => {
+      const idx = Math.max(0, Math.min(n - 1, Math.floor((z / trackLength) * (n - 1))));
+      const pt = minimap.pts[idx];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(toX(pt), toY(pt), r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    // start/finish tick
+    dot(0, '#06d6a0', 3);
+    for (let i = 0; i < aiCars.length; i++) dot(aiCars[i].z, aiCars[i].color, 3.5);
+    dot(player.z, '#ffffff', 5);
+  }
+
+  function drawStatusText() {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${TRACKS[settings.track].name}  |  ${DIFFICULTY[settings.difficulty].name}  |  TC ${TRACTION[settings.traction].name}`, 30, CONFIG.HEIGHT - 20);
+  }
+
+  function drawPause() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 72px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('PAUSED', CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2);
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillStyle = '#adb5bd';
+    ctx.fillText('P - RESUME     ESC - BACK TO SETUP', CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 46);
+  }
+
+  function drawSetupScreen() {
+    const W = CONFIG.WIDTH, H = CONFIG.HEIGHT;
+    ctx.fillStyle = 'rgba(12, 16, 24, 0.82)';
+    ctx.fillRect(300, 50, W - 600, H - 100);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(300, 50, W - 600, H - 100);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.fillText('GRAN CIRCUIT 4', W / 2, 108);
+    ctx.fillStyle = '#3a86ff';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('R A C E   S E T U P', W / 2, 138);
+
+    // Track list
+    ctx.font = 'bold 20px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#adb5bd';
+    ctx.fillText('TRACK  (keys 1 2 3)', 340, 190);
+    for (let i = 0; i < TRACKS.length; i++) {
+      ctx.fillStyle = i === settings.track ? '#ffd166' : '#e2e8f0';
+      ctx.fillText(`${i === settings.track ? '>' : ' '} ${i + 1}. ${TRACKS[i].name}`, 360, 222 + i * 30);
+    }
+
+    const row = (y, label, value) => {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#adb5bd';
+      ctx.fillText(label, 340, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffd166';
+      ctx.fillText(value, W - 340, y);
+    };
+    row(350, 'DIFFICULTY  (F)', DIFFICULTY[settings.difficulty].name);
+    row(386, 'TRACTION ASSIST  (G)', TRACTION[settings.traction].name);
+    row(422, 'TRANSMISSION  (T)', settings.manual ? 'MANUAL' : 'AUTOMATIC');
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#06d6a0';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('PRESS ENTER TO START', W / 2, 500);
+
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = '15px monospace';
+    ctx.fillText('ARROWS / WASD  drive      SPACE  handbrake      Q / E  shift (manual)', W / 2, 548);
+    ctx.fillText('P  pause      ESC  back to this screen', W / 2, 572);
+  }
+
+  function drawRaceHUD() {
+    // Speedometer (bottom-right)
     const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
     ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
     ctx.fillRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
@@ -362,32 +746,254 @@
     ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('KM/H', CONFIG.WIDTH - 78, CONFIG.HEIGHT - 46);
+
+    drawGearAndTach();
+    drawMinimap();
+    drawStatusText();
+
+    // Position & Lap (top-left)
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(30, 25, 210, 74);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeRect(30, 25, 210, 74);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`POS ${player.position}/${CONFIG.AI_COUNT + 1}`, 46, 58);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(`LAP ${Math.min(player.lap, CONFIG.TOTAL_LAPS)}/${CONFIG.TOTAL_LAPS}`, 46, 86);
+
+    // Lap Times (top-right)
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(CONFIG.WIDTH - 270, 25, 240, 74);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeRect(CONFIG.WIDTH - 270, 25, 240, 74);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`TIME ${formatTime(race.lapTime)}`, CONFIG.WIDTH - 46, 56);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText(`BEST ${formatTime(race.bestLap)}`, CONFIG.WIDTH - 46, 84);
+
+    // Countdown
+    if (race.state === 'countdown') {
+      const sec = Math.ceil(race.countdownTimer);
+      const label = sec > 0 ? String(sec) : 'GO!';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(0, CONFIG.HEIGHT / 2 - 70, CONFIG.WIDTH, 140);
+      ctx.fillStyle = sec > 0 ? '#ffd166' : '#06d6a0';
+      ctx.font = 'bold 84px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 28);
+    }
+
+    // Finish Splash & Results Table
+    if (race.state === 'finished') {
+      if (race.finishSplashTimer > 0) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fillRect(0, CONFIG.HEIGHT / 2 - 75, CONFIG.WIDTH, 150);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 88px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FINISH!', CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 30);
+      } else {
+        ctx.fillStyle = 'rgba(12, 16, 24, 0.88)';
+        ctx.fillRect(240, 90, CONFIG.WIDTH - 480, CONFIG.HEIGHT - 180);
+        ctx.strokeStyle = '#3a86ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(240, 90, CONFIG.WIDTH - 480, CONFIG.HEIGHT - 180);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RACE RESULTS', CONFIG.WIDTH / 2, 145);
+
+        ctx.font = 'bold 20px monospace';
+        for (let i = 0; i < race.results.length; i++) {
+          const r = race.results[i];
+          const y = 200 + i * 44;
+          ctx.fillStyle = r.isPlayer ? '#ffd166' : '#e2e8f0';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${i + 1}. ${r.name}`, 310, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(formatTime(r.time), CONFIG.WIDTH - 310, y);
+        }
+
+        // Restart button
+        ctx.fillStyle = '#3a86ff';
+        ctx.fillRect(CONFIG.WIDTH / 2 - 120, CONFIG.HEIGHT - 120, 240, 56);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RESTART (ENTER / R)', CONFIG.WIDTH / 2, CONFIG.HEIGHT - 85);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('ESC - CHANGE TRACK / SETTINGS', CONFIG.WIDTH / 2, CONFIG.HEIGHT - 36);
+      }
+    }
   }
 
   // =========================================================================
-  // CAR PHYSICS
+  // CAR PHYSICS & AI
   // =========================================================================
   const player = {
     x: 0,
     z: 0,
     speed: 0,
     steerVisual: 0,
-    skyOffset: 0
+    skyOffset: 0,
+    lap: 1,
+    totalProgress: 0,
+    position: 7,
+    gear: 1,
+    rpm: 0.2
   };
 
+  const race = {
+    state: 'countdown', // 'countdown' | 'racing' | 'finished'
+    countdownTimer: 3.5,
+    lapTime: 0,
+    totalTime: 0,
+    bestLap: null,
+    finishSplashTimer: 0,
+    results: []
+  };
+
+  const AI_COLORS = ['#3a86ff', '#06d6a0', '#ffd166', '#8338ec', '#fb5607', '#ef476f'];
+  const aiCars = [];
+
+  function restartRace() {
+    player.x = -0.35;
+    player.z = 0;
+    player.speed = 0;
+    player.steerVisual = 0;
+    player.skyOffset = 0;
+    player.lap = 1;
+    player.totalProgress = 0;
+    player.position = CONFIG.AI_COUNT + 1;
+    player.gear = 1;
+    player.rpm = 0.2;
+
+    race.state = 'countdown';
+    race.countdownTimer = 3.5;
+    race.lapTime = 0;
+    race.totalTime = 0;
+    race.bestLap = null;
+    race.finishSplashTimer = 0;
+    race.results = [];
+
+    aiCars.length = 0;
+    for (let i = 0; i < CONFIG.AI_COUNT; i++) {
+      const row = Math.floor(i / 2) + 1;
+      const col = (i % 2 === 0) ? 0.35 : -0.35;
+      const startZ = row * 350;
+      aiCars.push({
+        name: `RIVAL ${i + 1}`,
+        color: AI_COLORS[i % AI_COLORS.length],
+        x: col,
+        targetX: col,
+        z: startZ,
+        speed: 0,
+        maxSpeed: Math.min(CONFIG.MAX_SPEED, CONFIG.MAX_SPEED * (0.72 + (i / CONFIG.AI_COUNT) * 0.18) * DIFFICULTY[settings.difficulty].aiSpeed),
+        lap: 1,
+        totalProgress: startZ,
+        finished: false,
+        finishTime: 0
+      });
+    }
+  }
+
+  function updateAI(dt) {
+    for (let i = 0; i < aiCars.length; i++) {
+      const car = aiCars[i];
+      // Accelerate toward target maxSpeed
+      if (car.speed < car.maxSpeed) {
+        car.speed = Math.min(car.maxSpeed, car.speed + CONFIG.ACCEL * 0.85 * dt);
+      }
+
+      // Simple overtaking: check if another AI car is close ahead in same lane
+      for (let j = 0; j < aiCars.length; j++) {
+        if (i === j) continue;
+        const other = aiCars[j];
+        let dz = other.z - car.z;
+        if (dz < 0) dz += trackLength;
+        if (dz > 0 && dz < DIFFICULTY[settings.difficulty].lookahead && Math.abs(other.x - car.x) < 0.38) {
+          car.targetX = other.x > 0 ? -0.55 : 0.55;
+          break;
+        }
+      }
+
+      // Smoothly steer toward targetX
+      car.x += (car.targetX - car.x) * Math.min(1, dt * DIFFICULTY[settings.difficulty].steer);
+
+      // Advance along track
+      const prevZ = car.z;
+      car.z += car.speed * dt;
+      car.totalProgress += car.speed * dt;
+      if (car.z >= trackLength) {
+        car.z -= trackLength;
+        car.lap += 1;
+        if (!car.finished && car.lap > CONFIG.TOTAL_LAPS) {
+          car.finished = true;
+          car.finishTime = race.totalTime;
+        }
+      }
+      if (prevZ > car.z && car.z < 500) {
+        // Wrapped around
+      }
+    }
+  }
+
   function update(dt) {
+    if (race.state === 'setup' || paused) return;
+
+    if (race.state === 'countdown') {
+      race.countdownTimer -= dt;
+      if (race.countdownTimer <= 0) {
+        race.state = 'racing';
+      }
+      return;
+    }
+
+    if (race.state === 'finished') {
+      if (race.finishSplashTimer > 0) {
+        race.finishSplashTimer -= dt;
+      }
+      updateAI(dt);
+      return;
+    }
+
+    race.lapTime += dt;
+    race.totalTime += dt;
+
     const input = getInput();
     const playerSegment = findSegment(player.z);
     const speedPercent = player.speed / CONFIG.MAX_SPEED;
 
-    // Acceleration / Braking
+    // Gearbox (auto shifts by speed; manual uses Q/E)
+    if (!settings.manual) {
+      while (player.gear < 6 && player.speed > GEAR_TOPS[player.gear - 1] * 0.96) player.gear++;
+      while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
+    }
+
+    // Acceleration / Braking (lower gears pull harder, rev limiter near the top of each gear)
     if (input.up) {
-      player.speed += CONFIG.ACCEL * dt;
-    } else if (input.down || input.brake) {
+      const g = player.gear;
+      const mult = 1.8 - 0.25 * (g - 1);
+      const limiter = 1 - Math.pow(player.speed / GEAR_TOPS[g - 1], 4);
+      const lug = player.speed < gearLow(g) ? 0.5 : 1;
+      player.speed += CONFIG.ACCEL * mult * lug * Math.max(limiter, -0.4) * dt;
+    } else if (input.down) {
       player.speed += CONFIG.BRAKE_DECEL * dt;
     } else {
       player.speed += CONFIG.FREE_DECEL * dt;
     }
+    // Handbrake (Space): scrubs speed, makes the car turn in sharper but slide wider
+    const handbrake = input.brake && player.speed > 1500;
+    if (handbrake) player.speed += -5000 * dt;
 
     // Off-road slowdown
     if (Math.abs(player.x) > 1.0 && player.speed > CONFIG.OFFROAD_MAX_SPEED) {
@@ -402,27 +1008,74 @@
     if (input.right) steer += 1;
     player.steerVisual += (steer - player.steerVisual) * Math.min(1, dt * 10);
 
-    const dx = dt * CONFIG.STEER_SPEED * speedPercent;
+    const dx = dt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
     player.x += steer * dx;
 
     // Centrifugal force pushing outward on curves
-    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL);
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1));
     player.x = Math.max(-2.2, Math.min(2.2, player.x));
 
     // Advance along track
-    player.z += player.speed * dt;
+    const step = player.speed * dt;
+    player.z += step;
+    player.totalProgress += step;
     if (player.z >= trackLength) {
       player.z -= trackLength;
+      if (race.bestLap === null || race.lapTime < race.bestLap) {
+        race.bestLap = race.lapTime;
+      }
+      race.lapTime = 0;
+      player.lap += 1;
+
+      if (player.lap > CONFIG.TOTAL_LAPS) {
+        race.state = 'finished';
+        race.finishSplashTimer = 1.6;
+
+        // Build results table
+        const standings = [
+          { name: 'PLAYER', isPlayer: true, progress: player.totalProgress, time: race.totalTime }
+        ];
+        for (let i = 0; i < aiCars.length; i++) {
+          const c = aiCars[i];
+          const estTime = c.finished
+            ? c.finishTime
+            : race.totalTime + ((CONFIG.TOTAL_LAPS * trackLength - c.totalProgress) / Math.max(1000, c.speed));
+          standings.push({ name: c.name, isPlayer: false, progress: c.totalProgress, time: estTime });
+        }
+        standings.sort((a, b) => a.time - b.time);
+        race.results = standings;
+        return;
+      }
     }
+
+    player.rpm = gearRpm(player.gear, player.speed);
 
     // Parallax sky offset
     player.skyOffset += playerSegment.curve * speedPercent * dt * 0.5;
+
+    // Update AI & check collisions
+    updateAI(dt);
+    let pos = 1;
+    for (let i = 0; i < aiCars.length; i++) {
+      const car = aiCars[i];
+      if (car.totalProgress > player.totalProgress) {
+        pos++;
+      }
+      let dz = Math.abs(car.z - player.z);
+      if (dz > trackLength / 2) dz = trackLength - dz;
+      if (dz < 160 && Math.abs(car.x - player.x) < 0.28) {
+        player.speed *= 0.65;
+        const nudge = player.x >= car.x ? 0.18 : -0.18;
+        player.x = Math.max(-2.0, Math.min(2.0, player.x + nudge));
+      }
+    }
+    player.position = pos;
   }
 
   // =========================================================================
   // MAIN LOOP
   // =========================================================================
-  buildTestTrack();
+  loadTrack(0);
 
   let lastTime = performance.now();
   function frame(now) {
