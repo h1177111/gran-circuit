@@ -25,10 +25,369 @@
     background: #000;
     display: block;
   }
+
+  /* ================= GT4-STYLE UI LAYER ================= */
+  #ui {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100vh;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #e2e8f0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(40px);
+    transition: opacity .35s ease, transform .35s ease;
+    background: linear-gradient(160deg, rgba(24,28,36,0.96) 0%, rgba(12,15,21,0.98) 60%, rgba(8,10,14,1) 100%);
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+  .screen.slideback { transform: translateX(-40px); }
+  .screen.active.slideback { transform: translateX(0); }
+
+  em { font-style: normal; color: #3a86ff; }
+  button {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible { outline: 1px solid #3a86ff; }
+
+  /* ---- Boot / logo animation ---- */
+  #scr-boot { background: #07090d; }
+  .boot-inner { text-align: center; }
+  .boot-logo {
+    font-size: 84px;
+    font-weight: 200;
+    letter-spacing: 18px;
+    color: #f1f5f9;
+    opacity: 0;
+    animation: logoIn 1.4s ease forwards;
+  }
+  .boot-logo b { font-weight: 800; color: #3a86ff; }
+  .boot-line {
+    width: 0;
+    height: 1px;
+    margin: 26px auto;
+    background: linear-gradient(90deg, transparent, #3a86ff, transparent);
+    animation: lineGrow 1.6s .5s ease forwards;
+  }
+  .boot-sub {
+    font-size: 13px;
+    letter-spacing: 8px;
+    color: #64748b;
+    opacity: 0;
+    animation: subIn 1s 1.3s ease forwards;
+  }
+  @keyframes logoIn {
+    0%   { opacity: 0; letter-spacing: 34px; filter: blur(6px); }
+    100% { opacity: 1; letter-spacing: 18px; filter: blur(0); }
+  }
+  @keyframes lineGrow { to { width: 420px; } }
+  @keyframes subIn { to { opacity: 1; } }
+
+  /* ---- Press start ---- */
+  #scr-press { background: radial-gradient(ellipse at center, #141922 0%, #07090d 75%); }
+  .press-inner { text-align: center; }
+  .press-logo {
+    font-size: 64px;
+    font-weight: 200;
+    letter-spacing: 14px;
+    color: #f1f5f9;
+    margin-bottom: 70px;
+  }
+  .press-btn {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: #3a86ff;
+    padding: 14px 42px;
+    border: 1px solid rgba(58,134,255,0.55);
+    background: linear-gradient(180deg, rgba(58,134,255,0.10), rgba(58,134,255,0.02));
+    transition: background .2s, color .2s, box-shadow .2s;
+    animation: pressPulse 1.8s ease-in-out infinite;
+  }
+  .press-btn:hover, .press-btn:focus-visible {
+    color: #fff;
+    background: linear-gradient(180deg, rgba(58,134,255,0.45), rgba(58,134,255,0.15));
+    box-shadow: 0 0 24px rgba(58,134,255,0.35);
+    animation: none;
+  }
+  @keyframes pressPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+  .press-hint {
+    margin-top: 26px;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #475569;
+  }
+
+  /* ---- Main menu ---- */
+  .topbar, .botbar {
+    position: absolute;
+    left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 34px;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #64748b;
+  }
+  .topbar { top: 0; border-bottom: 1px solid rgba(148,163,184,0.15); }
+  .botbar { bottom: 0; border-top: 1px solid rgba(148,163,184,0.15); justify-content: center; }
+  .brand { font-size: 18px; font-weight: 200; letter-spacing: 6px; color: #f1f5f9; }
+  .tiles {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    max-width: 100%;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tiles::-webkit-scrollbar { display: none; }
+  .tile {
+    flex: 0 0 auto;
+    width: 128px;
+    height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 14px 12px;
+    text-align: left;
+    border: 1px solid rgba(148,163,184,0.25);
+    background: linear-gradient(180deg, rgba(51,58,70,0.55) 0%, rgba(24,28,36,0.85) 100%);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: transform .18s ease, border-color .18s, background .18s, color .18s, box-shadow .18s;
+    position: relative;
+  }
+  .tile::before {
+    content: attr(data-num);
+    position: absolute;
+    top: 10px; left: 12px;
+    font-size: 11px;
+    color: #475569;
+    letter-spacing: 1px;
+  }
+  .tile::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: #3a86ff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .2s ease;
+  }
+  .tile:hover, .tile:focus-visible {
+    border-color: #3a86ff;
+    color: #ffffff;
+    transform: translateY(-8px);
+    background: linear-gradient(180deg, rgba(58,134,255,0.28) 0%, rgba(20,26,36,0.9) 100%);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .tile:hover::after, .tile:focus-visible::after { transform: scaleX(1); }
+
+  /* ---- Panels (arcade / options / soon) ---- */
+  .panel {
+    width: min(680px, 92vw);
+    border: 1px solid rgba(148,163,184,0.25);
+    background: linear-gradient(180deg, rgba(30,36,46,0.92), rgba(16,20,27,0.95));
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    padding: 34px 44px 30px;
+  }
+  .panel-head {
+    text-align: center;
+    border-bottom: 1px solid rgba(148,163,184,0.2);
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+  }
+  .panel-title { font-size: 26px; font-weight: 200; letter-spacing: 10px; color: #f1f5f9; }
+  .panel-sub { font-size: 11px; letter-spacing: 6px; color: #3a86ff; margin-top: 8px; }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(148,163,184,0.10);
+  }
+  .row-label { font-size: 12px; letter-spacing: 3px; color: #94a3b8; font-weight: 700; }
+  .sel { display: flex; align-items: center; gap: 10px; }
+  .sel-btn {
+    width: 30px; height: 30px;
+    border: 1px solid rgba(148,163,184,0.3);
+    color: #94a3b8;
+    font-size: 15px;
+    line-height: 1;
+    transition: all .15s;
+  }
+  .sel-btn:hover, .sel-btn:focus-visible { border-color: #3a86ff; color: #fff; background: rgba(58,134,255,0.2); }
+  .sel-val {
+    min-width: 170px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ffd166;
+  }
+  .panel-actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 26px;
+  }
+  .act-btn {
+    padding: 12px 36px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    border: 1px solid rgba(148,163,184,0.3);
+    color: #cbd5e1;
+    background: linear-gradient(180deg, rgba(51,58,70,0.5), rgba(24,28,36,0.7));
+    transition: all .18s;
+  }
+  .act-btn:hover, .act-btn:focus-visible { border-color: #3a86ff; color: #fff; background: rgba(58,134,255,0.25); }
+  .act-btn.primary {
+    border-color: #3a86ff;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(58,134,255,0.45), rgba(58,134,255,0.15));
+  }
+  .act-btn.primary:hover, .act-btn.primary:focus-visible { box-shadow: 0 0 22px rgba(58,134,255,0.4); }
+
+  /* ---- Finish bar over race ---- */
+  #finishbar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 14px;
+    background: linear-gradient(0deg, rgba(7,9,13,0.9), transparent);
+    transition: opacity .3s, transform .3s;
+  }
+  #finishbar.hidden { opacity: 0; pointer-events: none; transform: translateY(20px); }
+
+  /* ---- Toast (coming soon) ---- */
+  #toast {
+    position: absolute;
+    left: 50%;
+    top: 12%;
+    transform: translate(-50%, -8px);
+    padding: 12px 30px;
+    font-size: 13px;
+    letter-spacing: 4px;
+    font-weight: 700;
+    color: #fff;
+    border: 1px solid rgba(58,134,255,0.5);
+    background: rgba(16,22,32,0.92);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    transition: opacity .25s, transform .25s;
+  }
+  #toast.hidden { opacity: 0; transform: translate(-50%, -18px); pointer-events: none; }
 </style>
 </head>
 <body>
 <canvas id="gameCanvas" width="1280" height="720"></canvas>
+<div id="ui">
+  <!-- BOOT -->
+  <div class="screen active" id="scr-boot">
+    <div class="boot-inner">
+      <div class="boot-logo">GRAN<b>CIRCUIT</b><b>4</b></div>
+      <div class="boot-line"></div>
+      <div class="boot-sub">SIMULATION RACING</div>
+    </div>
+  </div>
+
+  <!-- PRESS START -->
+  <div class="screen" id="scr-press">
+    <div class="press-inner">
+      <div class="press-logo">GRAN CIRCUIT <em>4</em></div>
+      <button class="press-btn" id="btnPressStart">PRESS START</button>
+      <div class="press-hint">CLICK &nbsp;·&nbsp; TOUCH &nbsp;·&nbsp; ENTER</div>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div class="screen" id="scr-menu">
+    <header class="topbar"><span class="brand">GRAN CIRCUIT <em>4</em></span><span>MAIN MENU</span></header>
+    <div class="tiles" id="tiles"></div>
+    <footer class="botbar"><span>← → / A D &nbsp;MOVE &nbsp;·&nbsp; ENTER &nbsp;SELECT &nbsp;·&nbsp; MOUSE / TOUCH SUPPORTED</span></footer>
+  </div>
+
+  <!-- ARCADE SETUP -->
+  <div class="screen" id="scr-arcade">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">ARCADE MODE</div>
+        <div class="panel-sub">R A C E &nbsp; S E T U P</div>
+      </div>
+      <div id="arcadeRows"></div>
+      <div class="panel-actions">
+        <button class="act-btn" data-back>BACK</button>
+        <button class="act-btn primary" id="btnStartRace">START RACE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="screen" id="scr-options">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">OPTIONS</div>
+        <div class="panel-sub">G A M E &nbsp; S E T T I N G S</div>
+      </div>
+      <div id="optionRows"></div>
+      <div class="panel-actions">
+        <button class="act-btn" data-back>BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMING SOON -->
+  <div class="screen" id="scr-soon">
+    <div class="panel" style="width:min(480px,90vw)">
+      <div class="panel-head">
+        <div class="panel-title" id="soonTitle">COMING SOON</div>
+        <div class="panel-sub">T H I S &nbsp; M O D E &nbsp; I S &nbsp; I N &nbsp; D E V E L O P M E N T</div>
+      </div>
+      <div class="panel-actions">
+        <button class="act-btn" data-back>BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINISH BAR -->
+  <div id="finishbar" class="hidden">
+    <button class="act-btn" id="btnRestart">RESTART</button>
+    <button class="act-btn primary" id="btnContinue">CONTINUE</button>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
 <script>
 (() => {
   // =========================================================================
@@ -57,6 +416,15 @@
     STEER_SPEED: 2.2,
     TOTAL_LAPS: 3,
     AI_COUNT: 6
+  };
+
+  // Corner warning + gear-flash tuning
+  const CORNER_CFG = {
+    SHARP_CURVE: 3.0,        // |curve| at or above this counts as a hard corner
+    CHEVRON_EVERY: 8,        // one chevron board every N segments inside a sharp corner
+    BRAKE_MARKS: [4500, 3000, 1500], // braking boards this far before corner start (3,2,1)
+    GEAR_WARN_SPEED: 0.55,   // fraction of MAX_SPEED above which the gear flash can trigger
+    CORNER_TARGET: 0.42      // fraction of MAX_SPEED you should slow to for a sharp corner
   };
 
   const COLORS = {
@@ -195,12 +563,38 @@
       c.fillStyle = '#495057'; c.fillRect(-3, -96, 6, 96); c.fillRect(-3, -96, 30, 6);
       c.fillStyle = '#ffe066'; c.beginPath(); c.arc(27, -88, 7, 0, Math.PI * 2); c.fill();
       c.fillStyle = 'rgba(255,224,102,0.16)'; c.beginPath(); c.arc(27, -56, 44, 0, Math.PI * 2); c.fill();
+    },
+    // Chevron warning board: red panel with white arrows, on legs
+    chevronL(c) {
+      c.fillStyle = '#495057'; c.fillRect(-26, -26, 5, 26); c.fillRect(21, -26, 5, 26);
+      c.fillStyle = '#c1121f'; c.fillRect(-48, -78, 96, 54);
+      c.fillStyle = '#ffffff';
+      for (let i = -1; i <= 1; i++) {
+        c.beginPath();
+        c.moveTo(i * 30 - 8, -34); c.lineTo(i * 30 + 8, -51); c.lineTo(i * 30 + 8, -71);
+        c.lineTo(i * 30 - 8, -54); c.closePath(); c.fill();
+      }
+    },
+    chevronR(c) {
+      c.save(); c.translate(0, -78); c.scale(-1, 1); c.translate(0, 78);
+      SCENERY.chevronL(c); c.restore();
+    },
+    // Braking-distance boards: 3 / 2 / 1 stripes-count boards before a corner
+    brake3(c) { SCENERY.brakeBoard(c, 3); },
+    brake2(c) { SCENERY.brakeBoard(c, 2); },
+    brake1(c) { SCENERY.brakeBoard(c, 1); },
+    brakeBoard(c, n) {
+      c.fillStyle = '#495057'; c.fillRect(-4, -30, 8, 30);
+      c.fillStyle = '#ffffff'; c.fillRect(-34, -84, 68, 56);
+      c.fillStyle = '#c1121f';
+      for (let i = 0; i < n; i++) c.fillRect(-24, -38 - i * 17, 48, 11);
     }
   };
   // World width per sprite type
   const SCENERY_W = {
     palm: 340, rock: 280, bush: 240, pine: 360, cactus: 260, mesa: 520,
-    snowpine: 360, pole: 150, building: 900, streetlight: 180
+    snowpine: 360, pole: 150, building: 900, streetlight: 180,
+    chevronL: 420, chevronR: 420, brake3: 340, brake2: 340, brake1: 340
   };
 
   function drawScenery(type, cx, baseY, scale) {
@@ -366,22 +760,13 @@
 
   window.addEventListener('keydown', (e) => {
     const c = e.code;
-    if (race.state === 'setup') {
-      if (c === 'ArrowUp' || c === 'KeyW') loadTrack((settings.track + TRACKS.length - 1) % TRACKS.length);
-      else if (c === 'ArrowDown' || c === 'KeyS') loadTrack((settings.track + 1) % TRACKS.length);
-      else if (/^Digit[1-9]$/.test(c) && Number(c.slice(5)) <= TRACKS.length) loadTrack(Number(c.slice(5)) - 1);
-      else if (c === 'KeyF') settings.difficulty = (settings.difficulty + 1) % DIFFICULTY.length;
-      else if (c === 'KeyG') settings.traction = (settings.traction + 1) % TRACTION.length;
-      else if (c === 'KeyT') settings.manual = !settings.manual;
-      else if (c === 'Enter') restartRace();
-      return;
-    }
+    if (race.state === 'setup') return; // menus handle their own keys
     if (c === 'KeyP' && (race.state === 'racing' || race.state === 'countdown')) {
       paused = !paused;
       return;
     }
     if (c === 'Escape' && (paused || race.state === 'finished')) {
-      goToSetup();
+      quitToMenu();
       return;
     }
     if (race.state === 'racing' && !paused && settings.manual && !e.repeat) {
@@ -390,18 +775,6 @@
     }
     if (race.state === 'finished' && (c === 'Enter' || c === 'KeyR')) {
       restartRace();
-    }
-  });
-
-  canvas.addEventListener('click', (e) => {
-    if (race.state === 'finished') {
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) * (CONFIG.WIDTH / rect.width);
-      const y = (e.clientY - rect.top) * (CONFIG.HEIGHT / rect.height);
-      if (x >= CONFIG.WIDTH / 2 - 120 && x <= CONFIG.WIDTH / 2 + 120 &&
-          y >= CONFIG.HEIGHT - 120 && y <= CONFIG.HEIGHT - 64) {
-        restartRace();
-      }
     }
   });
 
@@ -468,6 +841,25 @@
       }
     }
 
+    // Corner warning markers: chevrons inside hard corners, braking boards before them
+    const sharp = segments.map(sg => Math.abs(sg.curve) >= CORNER_CFG.SHARP_CURVE);
+    const segsPerUnit = 1 / CONFIG.SEGMENT_LENGTH;
+    for (let i = 0; i < segments.length; i++) {
+      if (!sharp[i] || sharp[(i + segments.length - 1) % segments.length]) continue;
+      // i is the first segment of a sharp corner; curve sign gives turn direction
+      const dir = Math.sign(segments[i].curve);
+      const chevType = dir > 0 ? 'chevronR' : 'chevronL';   // arrows point into the turn
+      const boardSide = dir > 0 ? -1 : 1;                    // boards on the outside edge
+      for (const d of CORNER_CFG.BRAKE_MARKS) {
+        const bi = (i - Math.round(d * segsPerUnit) + segments.length * 2) % segments.length;
+        const board = d === CORNER_CFG.BRAKE_MARKS[0] ? 'brake3' : d === CORNER_CFG.BRAKE_MARKS[1] ? 'brake2' : 'brake1';
+        segments[bi].sprites.push({ type: board, side: boardSide, off: 1.45 });
+      }
+      for (let j = i; j < segments.length && sharp[j]; j += CORNER_CFG.CHEVRON_EVERY) {
+        segments[j].sprites.push({ type: chevType, side: boardSide, off: 1.45 });
+      }
+    }
+
     trackLength = segments.length * CONFIG.SEGMENT_LENGTH;
     buildMinimap();
   }
@@ -507,14 +899,17 @@
     buildTrack(TRACKS[i]);
     applyPalette(TRACKS[i].zone);
     paused = false;
-    restartRace();
-    race.state = 'setup';
   }
 
   function goToSetup() {
+    quitToMenu();
+  }
+
+  function quitToMenu() {
     paused = false;
     restartRace();
     race.state = 'setup';
+    showScreen('arcade');
   }
 
   function findSegment(z) {
@@ -802,7 +1197,9 @@
     drawPlayerCar(player.steerVisual, player.speed / CONFIG.MAX_SPEED);
     if (zone.weather === 'snow') drawSnow();
     if (race.state === 'setup') {
-      drawSetupScreen();
+      // Attract-mode dim behind the menu UI
+      ctx.fillStyle = 'rgba(5, 8, 14, 0.6)';
+      ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
     } else {
       drawRaceHUD();
       if (paused) drawPause();
@@ -820,14 +1217,42 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
   }
 
+  // Recommended gear for the next sharp corner (GT4-style warning)
+  function cornerGearWarning() {
+    const speedRatio = player.speed / CONFIG.MAX_SPEED;
+    if (speedRatio < CORNER_CFG.GEAR_WARN_SPEED) return null;
+    const startIdx = findSegment(player.z).index;
+    const maxScan = Math.round(8000 / CONFIG.SEGMENT_LENGTH);
+    for (let n = 2; n < maxScan; n++) {
+      const seg = segments[(startIdx + n) % segments.length];
+      if (Math.abs(seg.curve) >= CORNER_CFG.SHARP_CURVE) {
+        const dist = n * CONFIG.SEGMENT_LENGTH;
+        // Warn when inside the braking window (roughly how far max-speed braking takes)
+        if (dist > 5500) return null;
+        const cornerSpeed = CORNER_CFG.CORNER_TARGET * CONFIG.MAX_SPEED;
+        let rec = 1;
+        while (rec < 6 && GEAR_TOPS[rec - 1] < cornerSpeed) rec++;
+        return rec;
+      }
+    }
+    return null;
+  }
+
   function drawGearAndTach() {
     // Gear box (left of the speedometer)
     const gx = CONFIG.WIDTH - 296, gy = CONFIG.HEIGHT - 90;
+    const warn = race.state === 'racing' && !paused ? cornerGearWarning() : null;
+    const flashing = warn !== null && player.gear > warn;
+    const flashOn = flashing && Math.floor(Date.now() / 120) % 2 === 0;
     ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
     ctx.fillRect(gx, gy, 64, 64);
-    ctx.strokeStyle = '#3a86ff';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = flashOn ? '#ff2b2b' : '#3a86ff';
+    ctx.lineWidth = flashing ? 4 : 2;
     ctx.strokeRect(gx, gy, 64, 64);
+    if (flashing) {
+      ctx.fillStyle = `rgba(255,43,43,${flashOn ? 0.35 : 0.08})`;
+      ctx.fillRect(gx, gy, 64, 64);
+    }
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 40px monospace';
     ctx.textAlign = 'center';
@@ -835,6 +1260,12 @@
     ctx.fillStyle = '#adb5bd';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText(settings.manual ? 'MANUAL' : 'AUTO', gx + 32, gy + 14);
+    if (flashing) {
+      ctx.fillStyle = flashOn ? '#ff2b2b' : '#ffb3b3';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`GEAR ${warn}`, gx + 32, gy + 60);
+    }
 
     // Tachometer bar (above speedometer)
     const tx = CONFIG.WIDTH - 296, ty = CONFIG.HEIGHT - 112, tw = 266, th = 14;
@@ -1306,6 +1737,188 @@
   }
 
   // =========================================================================
+  // UI SHELL (boot, menu, arcade setup, options)
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+  const finishbar = $('finishbar');
+
+  let currentScreen = 'scr-boot';
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+    currentScreen = name;
+    if (name) {
+      const el = $(name);
+      el.classList.add('active');
+      const first = el.querySelector('button');
+      if (first) setTimeout(() => first.focus(), 380);
+    }
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toast._h);
+    toast._h = setTimeout(() => t.classList.add('hidden'), 1600);
+  }
+
+  // ---- Main menu tiles ----
+  const MENU_ITEMS = [
+    { name: 'ARCADE MODE',    act: 'arcade' },
+    { name: 'CAREER MODE',    act: 'soon' },
+    { name: 'LICENSE TESTS',  act: 'soon' },
+    { name: 'DEALERSHIP',     act: 'soon' },
+    { name: 'TUNING SHOP',    act: 'soon' },
+    { name: 'GARAGE',         act: 'soon' },
+    { name: 'PHOTO MODE',     act: 'soon' },
+    { name: 'OPTIONS',        act: 'options' }
+  ];
+  const tilesEl = $('tiles');
+  MENU_ITEMS.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.textContent = item.name;
+    b.dataset.num = String(i + 1).padStart(2, '0');
+    b.dataset.act = item.act;
+    b.dataset.name = item.name;
+    b.addEventListener('click', () => activateTile(item));
+    tilesEl.appendChild(b);
+  });
+
+  function activateTile(item) {
+    if (item.act === 'arcade') showScreen('scr-arcade');
+    else if (item.act === 'options') showScreen('scr-options');
+    else {
+      $('soonTitle').textContent = item.name;
+      showScreen('scr-soon');
+    }
+  }
+
+  // ---- Selector rows (shared by arcade + options) ----
+  function makeRow(parent, label, getValue, setValue, options) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const lab = document.createElement('span');
+    lab.className = 'row-label';
+    lab.textContent = label;
+    const sel = document.createElement('div');
+    sel.className = 'sel';
+    const prev = document.createElement('button');
+    prev.className = 'sel-btn';
+    prev.textContent = '‹';
+    const val = document.createElement('span');
+    val.className = 'sel-val';
+    val.style.cursor = 'pointer';
+    const next = document.createElement('button');
+    next.className = 'sel-btn';
+    next.textContent = '›';
+    const refresh = () => { val.textContent = options[getValue()]; };
+    prev.addEventListener('click', () => { setValue((getValue() + options.length - 1) % options.length); refresh(); });
+    next.addEventListener('click', () => { setValue((getValue() + 1) % options.length); refresh(); });
+    val.addEventListener('click', () => { setValue((getValue() + 1) % options.length); refresh(); });
+    sel.append(prev, val, next);
+    row.append(lab, sel);
+    parent.appendChild(row);
+    refresh();
+  }
+
+  // Arcade setup state
+  const arcade = {
+    zone: TRACKS[settings.track].zone,
+    track: settings.track,
+    difficulty: settings.difficulty,
+    traction: settings.traction
+  };
+
+  const zoneNames = ZONES.map((z) => z.name);
+  const zoneTracks = (z) => TRACKS.map((t, i) => ({ t, i })).filter((x) => x.t.zone === z);
+  const trackNamesFor = (z) => zoneTracks(z).map((x) => x.t.name);
+  const trackIndexInZone = (z, globalIdx) => zoneTracks(z).findIndex((x) => x.i === globalIdx);
+  const globalTrackIndex = (z, localIdx) => zoneTracks(z)[localIdx].i;
+
+  const arcadeRows = $('arcadeRows');
+
+  function addCircuitRow() {
+    return makeRow(arcadeRows, 'CIRCUIT', () => trackIndexInZone(arcade.zone, arcade.track),
+      (v) => { arcade.track = globalTrackIndex(arcade.zone, v); },
+      trackNamesFor(arcade.zone));
+  }
+
+  makeRow(arcadeRows, 'ZONE', () => arcade.zone, (v) => {
+    arcade.zone = v;
+    arcade.track = globalTrackIndex(v, 0);
+    // Rebuild the circuit row for the new zone
+    arcadeRows.querySelectorAll('.row')[1].remove();
+    const rows = arcadeRows.querySelectorAll('.row');
+    addCircuitRow();
+    arcadeRows.insertBefore(arcadeRows.lastElementChild, rows[1]);
+  }, zoneNames);
+  addCircuitRow();
+  makeRow(arcadeRows, 'DIFFICULTY', () => arcade.difficulty, (v) => { arcade.difficulty = v; }, DIFFICULTY.map((d) => d.name));
+  makeRow(arcadeRows, 'TRACTION ASSIST', () => arcade.traction, (v) => { arcade.traction = v; }, TRACTION.map((t) => t.name));
+
+  $('btnStartRace').addEventListener('click', startArcadeRace);
+
+  function startArcadeRace() {
+    settings.difficulty = arcade.difficulty;
+    settings.traction = arcade.traction;
+    loadTrack(arcade.track);
+    showScreen(null);
+    restartRace();
+    race.state = 'countdown';
+    race.countdownTimer = 3.5;
+  }
+
+  // ---- Options ----
+  const optionRows = $('optionRows');
+  makeRow(optionRows, 'DIFFICULTY', () => settings.difficulty, (v) => { settings.difficulty = v; }, DIFFICULTY.map((d) => d.name));
+  makeRow(optionRows, 'TRACTION ASSIST', () => settings.traction, (v) => { settings.traction = v; }, TRACTION.map((t) => t.name));
+  makeRow(optionRows, 'TRANSMISSION', () => settings.manual ? 1 : 0, (v) => { settings.manual = v === 1; }, ['AUTOMATIC', 'MANUAL']);
+
+  // ---- Back buttons ----
+  document.querySelectorAll('[data-back]').forEach((b) => {
+    b.addEventListener('click', () => showScreen('scr-menu'));
+  });
+
+  // ---- Press start ----
+  function pressStart() { showScreen('scr-menu'); }
+  $('btnPressStart').addEventListener('click', pressStart);
+
+  // ---- Finish bar ----
+  $('btnRestart').addEventListener('click', () => restartRace());
+  $('btnContinue').addEventListener('click', () => quitToMenu());
+
+  // ---- Boot sequence ----
+  setTimeout(() => { if (currentScreen === 'scr-boot') showScreen('scr-press'); }, 2900);
+
+  // ---- Global UI keyboard ----
+  window.addEventListener('keydown', (e) => {
+    const c = e.code;
+    if (currentScreen === 'scr-boot') {
+      if (c === 'Enter' || c === 'Space') showScreen('scr-press');
+      return;
+    }
+    if (currentScreen === 'scr-press') {
+      if (c === 'Enter' || c === 'Space') pressStart();
+      return;
+    }
+    if (race.state !== 'setup' || !currentScreen) return;
+
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(c)) {
+      const btns = [...$(currentScreen).querySelectorAll('button')];
+      if (btns.length === 0) return;
+      e.preventDefault();
+      const n = btns.length;
+      const idx = btns.indexOf(document.activeElement);
+      if (c === 'ArrowRight' || c === 'ArrowDown') btns[(idx + 1 + n) % n].focus();
+      else btns[(idx - 1 + n) % n].focus();
+      return;
+    }
+    if (c === 'Escape' && currentScreen !== 'scr-menu') showScreen('scr-menu');
+  });
+
+  // =========================================================================
   // MAIN LOOP
   // =========================================================================
   loadTrack(0);
@@ -1318,6 +1931,7 @@
     update(dt);
     updateWeather(dt);
     render();
+    finishbar.classList.toggle('hidden', race.state !== 'finished');
 
     requestAnimationFrame(frame);
   }
