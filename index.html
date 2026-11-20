@@ -449,6 +449,16 @@
     AI_COUNT: 6
   };
 
+  // Free drive tuning
+  const FD = {
+    ZONE_LEN: 120000,     // world units per terrain zone (600 segments)
+    GEN_AHEAD: 620,       // segments kept generated ahead of the player
+    KEEP_BEHIND: 120,     // segments kept behind before discarding
+    TOD_CYCLE: 240,       // seconds for a full day-sunset-night cycle
+    TRAFFIC_COUNT: 5,
+    U_PER_KM: 180000      // internal units per kilometre
+  };
+
   // Corner warning + gear-flash tuning
   const CORNER_CFG = {
     SHARP_CURVE: 3.0,        // |curve| at or above this counts as a hard corner
@@ -477,6 +487,9 @@
   // =========================================================================
   const settings = { track: 0, difficulty: 1, traction: 1, manual: false };
   let paused = false;
+
+  const freeDrive = { active: false, traffic: true, distance: 0, topSpeed: 0, time: 0, night: 0, zoneIdx: 0 };
+  const fd = { absBase: 0, lastCurve: 0 };
 
   const DIFFICULTY = [
     { name: 'EASY',   aiSpeed: 0.86, lookahead: 600,  steer: 2.2 },
@@ -641,7 +654,11 @@
   // ---- Weather: snow particles + night headlights ----
   const snow = [];
   function updateWeather(dt) {
-    if (ZONES[TRACKS[settings.track].zone].weather !== 'snow') return;
+    const wzone = freeDrive.active ? ZONES[freeDrive.zoneIdx] : ZONES[TRACKS[settings.track].zone];
+    if (wzone.weather !== 'snow') {
+      if (snow.length > 0) snow.length = Math.max(0, snow.length - 4);
+      return;
+    }
     while (snow.length < 140) {
       snow.push({ x: Math.random() * CONFIG.WIDTH, y: Math.random() * CONFIG.HEIGHT,
         r: 1 + Math.random() * 2.2, vy: 60 + Math.random() * 130,
@@ -792,6 +809,16 @@
   window.addEventListener('keydown', (e) => {
     const c = e.code;
     if (race.state === 'setup') return; // menus handle their own keys
+    if (freeDrive.active) {
+      if (c === 'Escape' || c === 'KeyP') {
+        if (paused) resumeFree(); else pauseFree();
+      }
+      if (settings.manual && race.state === 'racing' && !paused && !e.repeat) {
+        if (c === 'KeyE' && player.gear < 6) player.gear++;
+        if (c === 'KeyQ' && player.gear > 1) player.gear--;
+      }
+      return;
+    }
     if (c === 'KeyP' && (race.state === 'racing' || race.state === 'countdown')) {
       paused = !paused;
       return;
@@ -817,13 +844,23 @@
 
   function addSegment(curve, y) {
     const n = segments.length;
+    const abs = freeDrive.active ? fd.absBase + n : n;
     segments.push({
-      index: n,
-      p1: { world: { y: lastY(), z: n * CONFIG.SEGMENT_LENGTH }, camera: {}, screen: {} },
-      p2: { world: { y: y, z: (n + 1) * CONFIG.SEGMENT_LENGTH }, camera: {}, screen: {} },
+      index: abs,
+      p1: { world: { y: lastY(), z: abs * CONFIG.SEGMENT_LENGTH }, camera: {}, screen: {} },
+      p2: { world: { y: y, z: (abs + 1) * CONFIG.SEGMENT_LENGTH }, camera: {}, screen: {} },
       curve: curve,
       color: Math.floor(n / CONFIG.RUMBLE_LENGTH) % 2 ? 'dark' : 'light'
     });
+  }
+
+  // Segment fetch: absolute indices in free drive, modulo wrap in race mode
+  function segFetch(i) {
+    if (freeDrive.active) {
+      const k = i - fd.absBase;
+      return segments[Math.max(0, Math.min(segments.length - 1, k))];
+    }
+    return segments[((i % segments.length) + segments.length) % segments.length];
   }
 
   function lastY() {
@@ -944,6 +981,10 @@
   }
 
   function findSegment(z) {
+    if (freeDrive.active) {
+      const k = Math.floor(z / CONFIG.SEGMENT_LENGTH) - fd.absBase;
+      return segments[Math.max(0, Math.min(segments.length - 1, k))];
+    }
     const len = segments.length;
     const idx = Math.floor(z / CONFIG.SEGMENT_LENGTH) % len;
     return segments[idx < 0 ? idx + len : idx];
@@ -1164,7 +1205,7 @@
     let dx = -(baseSegment.curve * basePercent);
 
     for (let n = 0; n < CONFIG.DRAW_DISTANCE; n++) {
-      const seg = segments[(baseSegment.index + n) % segments.length];
+      const seg = segFetch(baseSegment.index + n);
       const looped = seg.index < baseSegment.index;
       const camZ = player.z - (looped ? trackLength : 0);
 
@@ -1186,7 +1227,7 @@
 
     // Draw scenery + AI cars back-to-front
     for (let n = CONFIG.DRAW_DISTANCE - 1; n >= 0; n--) {
-      const seg = segments[(baseSegment.index + n) % segments.length];
+      const seg = segFetch(baseSegment.index + n);
       for (const sp of seg.sprites) {
         const sscale = seg.p1.screen.scale;
         if (!sscale || sscale <= 0 || seg.p1.camera.z <= CONFIG.CAMERA_DEPTH) continue;
@@ -1223,8 +1264,8 @@
       }
     }
 
-    const zone = ZONES[TRACKS[settings.track].zone];
-    if (zone.weather === 'night') drawHeadlights();
+    const zone = freeDrive.active ? ZONES[freeDrive.zoneIdx] : ZONES[TRACKS[settings.track].zone];
+    if (zone.weather === 'night' || (freeDrive.active && freeDrive.night > 0.5)) drawHeadlights();
     drawPlayerCar(player.steerVisual, player.speed / CONFIG.MAX_SPEED);
     if (zone.weather === 'snow') drawSnow();
     if (race.state === 'setup') {
@@ -1255,7 +1296,7 @@
     const startIdx = findSegment(player.z).index;
     const maxScan = Math.round(8000 / CONFIG.SEGMENT_LENGTH);
     for (let n = 2; n < maxScan; n++) {
-      const seg = segments[(startIdx + n) % segments.length];
+      const seg = segFetch(startIdx + n);
       if (Math.abs(seg.curve) >= CORNER_CFG.SHARP_CURVE) {
         const dist = n * CONFIG.SEGMENT_LENGTH;
         // Warn when inside the braking window (roughly how far max-speed braking takes)
@@ -1352,6 +1393,7 @@
   }
 
   function drawStatusText() {
+    if (freeDrive.active) return;
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = 'bold 13px monospace';
     ctx.textAlign = 'left';
@@ -1424,6 +1466,7 @@
   }
 
   function drawRaceHUD() {
+    if (freeDrive.active) { drawFreeHUD(); return; }
     // Speedometer (bottom-right)
     const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
     ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
@@ -1644,6 +1687,7 @@
 
   function update(dt) {
     if (race.state === 'setup' || paused) return;
+    if (freeDrive.active) { updateFree(dt); return; }
 
     if (race.state === 'countdown') {
       race.countdownTimer -= dt;
@@ -1768,6 +1812,256 @@
   }
 
   // =========================================================================
+  // FREE DRIVE: endless road, zones, traffic, time of day
+  // =========================================================================
+  const fdRow = { value: 1 }; // traffic toggle (1 = ON)
+
+  function fdZoneAt(z) { return Math.floor(z / FD.ZONE_LEN) % ZONES.length; }
+  function lerpHex(a, b, t) {
+    const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+    return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
+  function shade(hex, f) {
+    const p = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return '#' + p.map((v) => Math.round(Math.min(255, v * f)).toString(16).padStart(2, '0')).join('');
+  }
+  function fdNightAmount() {
+    const t = frac(freeDrive.time / FD.TOD_CYCLE);
+    if (t < 0.45) return 0;                 // day
+    if (t < 0.60) return (t - 0.45) / 0.15; // sunset
+    if (t < 0.90) return 1;                 // night
+    return 1 - (t - 0.90) / 0.10;           // dawn
+  }
+
+  function fdPalette() {
+    const pos = player.z / FD.ZONE_LEN;
+    const i = Math.floor(pos) % ZONES.length;
+    const j = (i + 1) % ZONES.length;
+    freeDrive.zoneIdx = i;
+    let t = frac(pos);
+    t = t > 0.82 ? (t - 0.82) / 0.18 : 0;   // blend into the next zone near the boundary
+    t = t * t * (3 - 2 * t);
+    const A = PALETTES[i], B = PALETTES[j];
+    for (const k in A) COLORS[k] = t > 0 ? lerpHex(A[k], B[k], t) : A[k];
+    const na = fdNightAmount();
+    freeDrive.night = na;
+    if (na > 0) {
+      for (const k of ['SKY_TOP', 'SKY_BOT', 'HILLS_FAR', 'HILLS_NEAR', 'GRASS_LIGHT', 'GRASS_DARK'])
+        COLORS[k] = shade(COLORS[k], 1 - na * 0.72);
+      COLORS.ROAD_LIGHT = shade(COLORS.ROAD_LIGHT, 1 - na * 0.35);
+      COLORS.ROAD_DARK = shade(COLORS.ROAD_DARK, 1 - na * 0.35);
+    }
+  }
+
+  function addRoadChunk() {
+    const straight = Math.random() < 0.25;
+    const enter = 12 + (Math.random() * 18 | 0);
+    const hold = 15 + (Math.random() * 35 | 0);
+    const leave = 12 + (Math.random() * 15 | 0);
+    let sign = Math.random() < 0.5 ? -1 : 1;
+    if (Math.sign(fd.lastCurve) === sign && Math.abs(fd.lastCurve) > 3) sign = -sign;
+    const curve = straight ? 0 : (0.8 + Math.random() * 3.6) * sign;
+    const hill = Math.random() * 50 - 25;
+    fd.lastCurve = curve;
+    const start = segments.length;
+    addRoad(enter, hold, leave, curve, hill);
+    for (let k = start; k < segments.length; k++) {
+      const seg = segments[k];
+      const abs = fd.absBase + k;
+      seg.sprites = [];
+      const zone = ZONES[fdZoneAt(abs * CONFIG.SEGMENT_LENGTH)];
+      const r = frac(Math.sin((abs + 1) * 127.1) * 43758.5453);
+      if (r < zone.density) {
+        const type = zone.scenery[Math.floor((r / zone.density) * zone.scenery.length) % zone.scenery.length];
+        seg.sprites.push({
+          type: type,
+          side: frac(r * 91.7) < 0.5 ? -1 : 1,
+          off: (type === 'building') ? 2.4 + frac(r * 57.3) * 2.0 : 1.6 + frac(r * 57.3) * 1.8
+        });
+      }
+    }
+  }
+
+  function ensureRoad() {
+    const playerAbs = Math.floor(player.z / CONFIG.SEGMENT_LENGTH);
+    while (fd.absBase + segments.length < playerAbs + FD.GEN_AHEAD) addRoadChunk();
+    while (fd.absBase < playerAbs - FD.KEEP_BEHIND && segments.length > FD.GEN_AHEAD) {
+      segments.shift();
+      fd.absBase++;
+    }
+  }
+
+  function respawnTraffic(car, z) {
+    car.name = 'TRAFFIC';
+    car.color = AI_COLORS[Math.random() * AI_COLORS.length | 0];
+    car.x = (Math.random() * 2 - 1) * 0.45;
+    car.targetX = car.x;
+    car.z = z;
+    car.speed = car.maxSpeed = CONFIG.MAX_SPEED * (0.18 + Math.random() * 0.14);
+  }
+
+  function updateTraffic(dt) {
+    for (const car of aiCars) {
+      car.z += car.speed * dt;
+      car.x += (car.targetX - car.x) * Math.min(1, dt * 1.5);
+      if (Math.random() < dt * 0.25) car.targetX = (Math.random() * 2 - 1) * 0.45;
+      car.x = Math.max(-0.8, Math.min(0.8, car.x));
+      if (car.z < player.z - 8000 || car.z > player.z + 80000) {
+        respawnTraffic(car, player.z + 6000 + Math.random() * 16000);
+      }
+      const dz = car.z - player.z;
+      if (Math.abs(dz) < 200 && Math.abs(car.x - player.x) < 0.3) {
+        player.speed *= 0.7;
+        car.speed *= 0.85;
+        const nudge = player.x >= car.x ? 0.18 : -0.18;
+        player.x = Math.max(-2.0, Math.min(2.0, player.x + nudge));
+        car.x = Math.max(-0.8, Math.min(0.8, car.x - nudge * 0.8));
+      }
+    }
+  }
+
+  function updateFree(dt) {
+    freeDrive.time += dt;
+    ensureRoad();
+    fdPalette();
+
+    const input = getInput();
+    const playerSegment = findSegment(player.z);
+    const speedPercent = player.speed / CONFIG.MAX_SPEED;
+
+    if (!settings.manual) {
+      while (player.gear < 6 && player.speed > GEAR_TOPS[player.gear - 1] * 0.96) player.gear++;
+      while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
+    }
+
+    if (input.up) {
+      const g = player.gear;
+      const mult = 1.8 - 0.25 * (g - 1);
+      const limiter = 1 - Math.pow(player.speed / GEAR_TOPS[g - 1], 4);
+      const lug = player.speed < gearLow(g) ? 0.5 : 1;
+      player.speed += CONFIG.ACCEL * mult * lug * Math.max(limiter, -0.4) * dt;
+    } else if (input.down) {
+      player.speed += CONFIG.BRAKE_DECEL * dt;
+    } else {
+      player.speed += CONFIG.FREE_DECEL * dt;
+    }
+    const handbrake = input.brake && player.speed > 1500;
+    if (handbrake) player.speed += -5000 * dt;
+    if (Math.abs(player.x) > 1.0 && player.speed > CONFIG.OFFROAD_MAX_SPEED) {
+      player.speed += CONFIG.OFFROAD_DECEL * dt;
+    }
+    player.speed = Math.max(0, Math.min(player.speed, CONFIG.MAX_SPEED));
+
+    let steer = 0;
+    if (input.left) steer -= 1;
+    if (input.right) steer += 1;
+    player.steerVisual += (steer - player.steerVisual) * Math.min(1, dt * 10);
+    const dx = dt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
+    player.x += steer * dx;
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1));
+    player.x = Math.max(-2.2, Math.min(2.2, player.x));
+
+    const step = player.speed * dt;
+    player.z += step;
+    freeDrive.distance += step;
+    if (player.speed > freeDrive.topSpeed) freeDrive.topSpeed = player.speed;
+    player.rpm = gearRpm(player.gear, player.speed);
+    player.skyOffset += playerSegment.curve * speedPercent * dt * 0.5;
+
+    if (freeDrive.traffic) {
+      if (aiCars.length === 0) {
+        for (let i = 0; i < FD.TRAFFIC_COUNT; i++) {
+          const car = { lap: 1, totalProgress: 0, finished: false, finishTime: 0 };
+          respawnTraffic(car, player.z + 3000 + i * 5000);
+          aiCars.push(car);
+        }
+      }
+      updateTraffic(dt);
+    } else if (aiCars.length > 0) {
+      aiCars.length = 0;
+    }
+  }
+
+  function startFreeDrive() {
+    freeDrive.active = true;
+    freeDrive.traffic = fdRow.value === 1;
+    freeDrive.distance = 0;
+    freeDrive.topSpeed = 0;
+    freeDrive.time = 0;
+    freeDrive.night = 0;
+    segments.length = 0;
+    fd.absBase = 0;
+    fd.lastCurve = 0;
+    player.x = 0; player.z = 0; player.speed = 0;
+    player.steerVisual = 0; player.skyOffset = 0;
+    player.gear = 1; player.rpm = 0.2;
+    aiCars.length = 0;
+    race.state = 'racing';
+    paused = false;
+    ensureRoad();
+    fdPalette();
+    showScreen(null);
+  }
+
+  function exitFreeDrive() {
+    freeDrive.active = false;
+    paused = false;
+    loadTrack(0);
+    restartRace();
+    race.state = 'setup';
+    showScreen('scr-menu');
+  }
+
+  function pauseFree() { paused = true; refreshFreePause(); showScreen('scr-fdpause'); }
+  function resumeFree() { paused = false; showScreen(null); }
+  function refreshFreePause() {
+    $('btnFreeTraffic').textContent = `TRAFFIC: ${freeDrive.traffic ? 'ON' : 'OFF'}`;
+  }
+
+  function drawFreeHUD() {
+    // Speedometer + gear + tach (shared with race HUD)
+    const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${kmh}`, CONFIG.WIDTH - 85, CONFIG.HEIGHT - 46);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('KM/H', CONFIG.WIDTH - 78, CONFIG.HEIGHT - 46);
+    drawGearAndTach();
+
+    // Distance + top speed (top-left)
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(30, 25, 250, 74);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeRect(30, 25, 250, 74);
+    const km = freeDrive.distance / FD.U_PER_KM;
+    const topKmh = Math.round((freeDrive.topSpeed / CONFIG.MAX_SPEED) * 240);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`DIST ${km.toFixed(1)} KM`, 46, 58);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText(`TOP ${topKmh} KM/H`, 46, 86);
+
+    // Zone + time of day (bottom-left)
+    const t = frac(freeDrive.time / FD.TOD_CYCLE);
+    const tod = freeDrive.night > 0.7 ? 'NIGHT' : freeDrive.night > 0.15 ? 'SUNSET' : 'DAY';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${ZONES[freeDrive.zoneIdx].name}  |  ${tod}`, 30, CONFIG.HEIGHT - 20);
+  }
+
+  // =========================================================================
   // UI SHELL (boot, menu, arcade setup, options)
   // =========================================================================
   const $ = (id) => document.getElementById(id);
@@ -1797,6 +2091,7 @@
   // ---- Main menu tiles ----
   const MENU_ITEMS = [
     { name: 'ARCADE MODE',    act: 'arcade' },
+    { name: 'FREE DRIVE',     act: 'freedrive' },
     { name: 'CAREER MODE',    act: 'soon' },
     { name: 'LICENSE TESTS',  act: 'soon' },
     { name: 'DEALERSHIP',     act: 'soon' },
@@ -1819,6 +2114,7 @@
 
   function activateTile(item) {
     if (item.act === 'arcade') showScreen('scr-arcade');
+    else if (item.act === 'freedrive') showScreen('scr-freeroam');
     else if (item.act === 'options') showScreen('scr-options');
     else {
       $('soonTitle').textContent = item.name;
@@ -1907,6 +2203,18 @@
   makeRow(optionRows, 'TRACTION ASSIST', () => settings.traction, (v) => { settings.traction = v; }, TRACTION.map((t) => t.name));
   makeRow(optionRows, 'TRANSMISSION', () => settings.manual ? 1 : 0, (v) => { settings.manual = v === 1; }, ['AUTOMATIC', 'MANUAL']);
 
+  // ---- Free drive setup + pause ----
+  makeRow($('freeRows'), 'TRAFFIC', () => fdRow.value, (v) => { fdRow.value = v; }, ['OFF', 'ON']);
+  $('btnStartFree').addEventListener('click', startFreeDrive);
+  $('btnFreeResume').addEventListener('click', resumeFree);
+  $('btnFreeTraffic').addEventListener('click', () => {
+    freeDrive.traffic = !freeDrive.traffic;
+    if (!freeDrive.traffic) aiCars.length = 0;
+    refreshFreePause();
+  });
+  $('btnFreePhoto').addEventListener('click', () => toast('PHOTO MODE - COMING SOON'));
+  $('btnFreeExit').addEventListener('click', exitFreeDrive);
+
   // ---- Back buttons ----
   document.querySelectorAll('[data-back]').forEach((b) => {
     b.addEventListener('click', () => showScreen('scr-menu'));
@@ -1934,7 +2242,11 @@
       if (c === 'Enter' || c === 'Space') pressStart();
       return;
     }
-    if (race.state !== 'setup' || !currentScreen) return;
+    if (currentScreen === 'scr-fdpause') {
+      if (c === 'Escape' || c === 'KeyP' || c === 'Enter') resumeFree();
+      return;
+    }
+    if ((race.state !== 'setup' && currentScreen !== 'scr-freeroam') || !currentScreen) return;
 
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(c)) {
       const btns = [...$(currentScreen).querySelectorAll('button')];
