@@ -97,17 +97,159 @@
       GRASS_LIGHT: '#2e8b57', GRASS_DARK: '#247346', ROAD_LIGHT: '#555555', ROAD_DARK: '#4a4a4a',
       RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
     },
-    { // 1 alpine (snow)
-      SKY_TOP: '#274c77', SKY_BOT: '#a9d6e5', HILLS_FAR: '#7d8a99', HILLS_NEAR: '#5b6675',
-      GRASS_LIGHT: '#e8eef2', GRASS_DARK: '#d3dde4', ROAD_LIGHT: '#5a5d63', ROAD_DARK: '#505359',
+    { // 1 forest
+      SKY_TOP: '#2d6a4f', SKY_BOT: '#b7e4c7', HILLS_FAR: '#40916c', HILLS_NEAR: '#2d6a4f',
+      GRASS_LIGHT: '#3a7d44', GRASS_DARK: '#2f6237', ROAD_LIGHT: '#57544e', ROAD_DARK: '#4d4a44',
       RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
     },
     { // 2 canyon (desert sunset)
       SKY_TOP: '#c8553d', SKY_BOT: '#f6bd60', HILLS_FAR: '#a65a3f', HILLS_NEAR: '#7f3f2c',
       GRASS_LIGHT: '#d4a259', GRASS_DARK: '#c4924a', ROAD_LIGHT: '#5b5550', ROAD_DARK: '#524c47',
       RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
+    },
+    { // 3 alpine (snow)
+      SKY_TOP: '#274c77', SKY_BOT: '#a9d6e5', HILLS_FAR: '#7d8a99', HILLS_NEAR: '#5b6675',
+      GRASS_LIGHT: '#e8eef2', GRASS_DARK: '#d3dde4', ROAD_LIGHT: '#5a5d63', ROAD_DARK: '#505359',
+      RUMBLE_LIGHT: '#e63946', RUMBLE_DARK: '#f1faee', LANE: '#ffffff'
+    },
+    { // 4 night city
+      SKY_TOP: '#050510', SKY_BOT: '#2b2d55', HILLS_FAR: '#1b1b33', HILLS_NEAR: '#12122a',
+      GRASS_LIGHT: '#181a25', GRASS_DARK: '#14161f', ROAD_LIGHT: '#3a3d46', ROAD_DARK: '#34363e',
+      RUMBLE_LIGHT: '#ff206e', RUMBLE_DARK: '#c9d6ea', LANE: '#fff3b0'
     }
   ];
+
+  // =========================================================================
+  // ZONES: roadside scenery + weather (index must match PALETTES)
+  // =========================================================================
+  function frac(v) { return v - Math.floor(v); }
+
+  const ZONES = [
+    { name: 'COASTAL',    scenery: ['palm', 'rock', 'bush'],                 density: 0.38, weather: null },
+    { name: 'FOREST',     scenery: ['pine', 'pine', 'bush'],                 density: 0.55, weather: null },
+    { name: 'DESERT',     scenery: ['cactus', 'mesa', 'rock'],               density: 0.28, weather: null },
+    { name: 'SNOW',       scenery: ['snowpine', 'pole', 'snowpine'],         density: 0.42, weather: 'snow' },
+    { name: 'NIGHT CITY', scenery: ['building', 'streetlight', 'building'],  density: 0.50, weather: 'night' }
+  ];
+
+  // Sprite shapes drawn in a 100-unit-wide space, base at (0,0), growing upward (-y)
+  const SCENERY = {
+    palm(c) {
+      c.fillStyle = '#8b5e34'; c.fillRect(-4, -68, 8, 68);
+      c.fillStyle = '#2f9e44';
+      for (let a = 0; a < 5; a++) {
+        c.save(); c.translate(0, -68); c.rotate(-1.3 + a * 0.62);
+        c.beginPath(); c.ellipse(0, -20, 9, 26, 0, 0, Math.PI * 2); c.fill(); c.restore();
+      }
+    },
+    rock(c) {
+      c.fillStyle = '#6b705c';
+      c.beginPath(); c.moveTo(-34, 0); c.lineTo(-14, -34); c.lineTo(10, -40); c.lineTo(34, 0); c.closePath(); c.fill();
+    },
+    bush(c) {
+      c.fillStyle = '#2d6a4f';
+      c.beginPath(); c.ellipse(0, -14, 28, 18, 0, 0, Math.PI * 2); c.fill();
+    },
+    pine(c) {
+      c.fillStyle = '#5b3a29'; c.fillRect(-4, -26, 8, 26);
+      c.fillStyle = '#1e5631';
+      for (let i = 0; i < 3; i++) {
+        const y = -22 - i * 24, w = 36 - i * 8;
+        c.beginPath(); c.moveTo(-w, y); c.lineTo(0, y - 32); c.lineTo(w, y); c.closePath(); c.fill();
+      }
+    },
+    cactus(c) {
+      c.fillStyle = '#40916c';
+      c.fillRect(-8, -62, 16, 62);
+      c.fillRect(-28, -46, 12, 10); c.fillRect(-28, -46, 10, 28);
+      c.fillRect(16, -38, 12, 10); c.fillRect(18, -54, 10, 26);
+    },
+    mesa(c) {
+      c.fillStyle = '#9c6644';
+      c.beginPath(); c.moveTo(-64, 0); c.lineTo(-42, -48); c.lineTo(32, -54); c.lineTo(64, 0); c.closePath(); c.fill();
+      c.fillStyle = '#7f5539'; c.fillRect(-42, -48, 74, 8);
+    },
+    snowpine(c) {
+      SCENERY.pine(c);
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 3; i++) {
+        const y = -40 - i * 24, w = 24 - i * 5;
+        c.beginPath(); c.moveTo(-w, y); c.lineTo(0, y - 14); c.lineTo(w, y); c.closePath(); c.fill();
+      }
+    },
+    pole(c) {
+      c.fillStyle = '#e63946'; c.fillRect(-4, -66, 8, 22);
+      c.fillStyle = '#f1faee'; c.fillRect(-4, -44, 8, 22);
+      c.fillStyle = '#e63946'; c.fillRect(-4, -22, 8, 22);
+    },
+    building(c) {
+      c.fillStyle = '#1b263b'; c.fillRect(-52, -150, 104, 150);
+      c.fillStyle = '#ffd166';
+      for (let wy = -138; wy < -24; wy += 24) {
+        for (let wx = -40; wx < 32; wx += 20) {
+          if (frac(wx * 3.7 + wy * 1.3) > 0.35) c.fillRect(wx, wy, 11, 13);
+        }
+      }
+    },
+    streetlight(c) {
+      c.fillStyle = '#495057'; c.fillRect(-3, -96, 6, 96); c.fillRect(-3, -96, 30, 6);
+      c.fillStyle = '#ffe066'; c.beginPath(); c.arc(27, -88, 7, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,224,102,0.16)'; c.beginPath(); c.arc(27, -56, 44, 0, Math.PI * 2); c.fill();
+    }
+  };
+  // World width per sprite type
+  const SCENERY_W = {
+    palm: 340, rock: 280, bush: 240, pine: 360, cactus: 260, mesa: 520,
+    snowpine: 360, pole: 150, building: 900, streetlight: 180
+  };
+
+  function drawScenery(type, cx, baseY, scale) {
+    const w = SCENERY_W[type] * scale * CONFIG.WIDTH * 0.5;
+    if (w < 2) return;
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(w / 100, w / 100);
+    SCENERY[type](ctx);
+    ctx.restore();
+  }
+
+  // ---- Weather: snow particles + night headlights ----
+  const snow = [];
+  function updateWeather(dt) {
+    if (ZONES[TRACKS[settings.track].zone].weather !== 'snow') return;
+    while (snow.length < 140) {
+      snow.push({ x: Math.random() * CONFIG.WIDTH, y: Math.random() * CONFIG.HEIGHT,
+        r: 1 + Math.random() * 2.2, vy: 60 + Math.random() * 130,
+        vx: (Math.random() - 0.5) * 40, ph: Math.random() * 6.28 });
+    }
+    for (const f of snow) {
+      f.ph += dt * 2;
+      f.y += f.vy * dt;
+      f.x += (f.vx + Math.sin(f.ph) * 30) * dt;
+      if (f.y > CONFIG.HEIGHT) { f.y = -4; f.x = Math.random() * CONFIG.WIDTH; }
+      if (f.x < -5) f.x = CONFIG.WIDTH + 5; else if (f.x > CONFIG.WIDTH + 5) f.x = -5;
+    }
+  }
+  function drawSnow() {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const f of snow) {
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function drawHeadlights() {
+    const cx = CONFIG.WIDTH / 2, cy = CONFIG.HEIGHT - 80;
+    const g = ctx.createRadialGradient(cx, cy - 150, 20, cx, cy - 150, 420);
+    g.addColorStop(0, 'rgba(255,244,200,0.30)');
+    g.addColorStop(1, 'rgba(255,244,200,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - 100, cy);
+    ctx.lineTo(cx - 260, cy - 330);
+    ctx.lineTo(cx + 260, cy - 330);
+    ctx.lineTo(cx + 100, cy);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // Gears: top speed of each gear as a fraction of MAX_SPEED (last is >1 so max speed is reachable)
   const GEAR_TOPS = [0.18, 0.34, 0.50, 0.66, 0.83, 1.06].map(f => f * CONFIG.MAX_SPEED);
@@ -117,22 +259,78 @@
     return 0.2 + 0.8 * Math.max(0, Math.min(1, (speed - lo) / (hi - lo)));
   }
 
-  // Track data: [enter, hold, leave, curve, hill]. Add a new object here to add a circuit.
+  // Track data: { name, zone, close, road: [enter, hold, leave, curve, hill] }.
+  // zone indexes ZONES/PALETTES: 0 coastal, 1 forest, 2 desert, 3 snow, 4 night city.
+  // Add a new object here to add a circuit.
   const TRACKS = [
-    { name: 'COAST LOOP', close: -1.5, road: [
+    // ---- COASTAL ----
+    { name: 'COAST LOOP', zone: 0, close: -1.5, road: [
       [25, 40, 25, 0, 0], [20, 40, 20, 2.5, 20], [20, 30, 20, 0, -15], [25, 50, 25, -3.5, 0],
       [15, 25, 15, 4.0, 25], [20, 40, 20, -2.0, -30], [15, 30, 15, 2.5, 0], [20, 50, 20, 0, 0]
     ]},
-    { name: 'ALPINE PASS', close: -1.0, road: [
+    { name: 'HARBOR SPRINT', zone: 0, close: -0.8, road: [
+      [20, 50, 20, 0, 0], [18, 30, 18, 2.0, 10], [18, 30, 18, -2.5, -8], [22, 45, 22, 0, 12],
+      [18, 25, 18, 3.0, 0], [18, 25, 18, -3.0, 14], [20, 40, 20, 0, -18], [20, 40, 20, 1.5, 0]
+    ]},
+    { name: 'CAPE DASH', zone: 0, close: 0.6, road: [
+      [15, 35, 15, 0, 0], [15, 25, 15, 3.5, 15], [15, 25, 15, -3.5, 0], [18, 40, 18, 0, 20],
+      [15, 20, 15, 4.0, -10], [15, 20, 15, -2.5, 10], [18, 45, 18, 0, -25]
+    ]},
+    // ---- FOREST ----
+    { name: 'PINE VALLEY', zone: 1, close: -1.2, road: [
+      [22, 40, 22, 0, 0], [20, 30, 20, 2.8, 15], [18, 24, 18, -3.2, 20], [18, 24, 18, 3.6, -12],
+      [20, 34, 20, -2.2, 24], [18, 26, 18, 4.0, -20], [22, 44, 22, 0, 10], [20, 30, 20, -3.4, -22],
+      [18, 24, 18, 2.4, 0]
+    ]},
+    { name: 'MOSS CIRCUIT', zone: 1, close: 1.0, road: [
+      [18, 30, 18, 0, 0], [16, 22, 16, 4.2, 12], [16, 22, 16, -4.2, 0], [20, 36, 20, 2.0, 18],
+      [16, 22, 16, -3.6, -14], [16, 22, 16, 3.6, 16], [20, 40, 20, 0, -24], [18, 28, 18, -2.0, 0]
+    ]},
+    { name: 'TIMBER LOOP', zone: 1, close: -0.5, road: [
+      [25, 60, 25, 0, 0], [22, 36, 22, 2.4, 14], [20, 30, 20, -2.8, 18], [20, 30, 20, 3.0, -10],
+      [22, 40, 22, -1.8, 22], [20, 30, 20, 3.8, -26], [22, 40, 22, 0, 12], [24, 50, 24, -2.2, -20]
+    ]},
+    // ---- DESERT ----
+    { name: 'CANYON RUN', zone: 2, close: 0, road: [
+      [30, 80, 30, 0, 0], [30, 60, 30, 2.0, 10], [30, 70, 30, -2.0, -10], [20, 30, 20, 4.5, 0],
+      [20, 30, 20, -4.5, 15], [30, 100, 30, 0, -15], [25, 50, 25, 3.0, 0], [25, 50, 25, -3.0, 20],
+      [20, 40, 20, 0, -20], [30, 50, 30, 2.5, 0]
+    ]},
+    { name: 'DUNE RALLY', zone: 2, close: -1.0, road: [
+      [24, 44, 24, 0, 0], [22, 32, 22, 2.6, 25], [20, 28, 20, -3.2, -20], [20, 28, 20, 3.8, 30],
+      [22, 36, 22, -2.4, -25], [20, 28, 20, 4.2, 0], [24, 48, 24, 0, 20], [20, 30, 20, -3.0, -24]
+    ]},
+    { name: 'SALT FLATS', zone: 2, close: 0.4, road: [
+      [35, 90, 35, 0, 0], [28, 50, 28, 1.6, 8], [28, 50, 28, -1.6, -8], [32, 70, 32, 0, 15],
+      [26, 40, 26, 2.4, 0], [26, 40, 26, -2.4, -12], [35, 80, 35, 0, 0]
+    ]},
+    // ---- SNOW ----
+    { name: 'ALPINE PASS', zone: 3, close: -1.0, road: [
       [20, 40, 20, 0, 0], [25, 35, 25, 3.0, 18], [15, 20, 15, -3.5, 25], [15, 20, 15, 3.8, -10],
       [20, 30, 20, -2.5, 30], [20, 50, 20, 0, -25], [25, 40, 25, 4.0, 20], [20, 25, 20, -4.0, -20],
       [15, 30, 15, 2.0, 35], [25, 45, 25, -3.0, -40], [20, 60, 20, 0, -10], [20, 30, 20, 3.2, 15],
       [15, 25, 15, -2.8, 0]
     ]},
-    { name: 'CANYON RUN', close: 0, road: [
-      [30, 80, 30, 0, 0], [30, 60, 30, 2.0, 10], [30, 70, 30, -2.0, -10], [20, 30, 20, 4.5, 0],
-      [20, 30, 20, -4.5, 15], [30, 100, 30, 0, -15], [25, 50, 25, 3.0, 0], [25, 50, 25, -3.0, 20],
-      [20, 40, 20, 0, -20], [30, 50, 30, 2.5, 0]
+    { name: 'FROZEN LAKE', zone: 3, close: 0.8, road: [
+      [28, 55, 28, 0, 0], [24, 38, 24, 1.8, 12], [22, 34, 22, -2.2, -10], [22, 34, 22, 2.6, 18],
+      [24, 40, 24, -1.6, -16], [22, 34, 22, 3.0, 0], [26, 50, 26, 0, -14]
+    ]},
+    { name: 'ICE RIDGE', zone: 3, close: -0.7, road: [
+      [18, 30, 18, 0, 0], [16, 22, 16, 3.8, 16], [16, 22, 16, -4.0, -12], [16, 22, 16, 4.2, 20],
+      [18, 30, 18, -3.4, -18], [16, 22, 16, 2.6, 14], [18, 32, 18, 0, -24], [18, 26, 18, -3.8, 0]
+    ]},
+    // ---- NIGHT CITY ----
+    { name: 'NEON LOOP', zone: 4, close: 1.2, road: [
+      [14, 20, 14, 4.6, 0], [16, 24, 16, -4.6, 0], [14, 20, 14, 4.2, 6], [16, 26, 16, -3.6, -6],
+      [14, 20, 14, 4.4, 0], [20, 34, 20, 0, 0], [14, 22, 14, -4.2, 4], [16, 24, 16, 3.8, -4]
+    ]},
+    { name: 'DOWNTOWN GP', zone: 4, close: -1.1, road: [
+      [16, 28, 16, 0, 0], [14, 20, 14, 4.4, 0], [14, 20, 14, -2.2, 8], [16, 24, 16, 3.4, -8],
+      [14, 20, 14, -4.4, 0], [14, 20, 14, 2.2, 6], [18, 30, 18, -3.0, -6], [16, 24, 16, 4.0, 0]
+    ]},
+    { name: 'SKYLINE RUN', zone: 4, close: 0.9, road: [
+      [22, 40, 22, 0, 0], [16, 22, 16, 4.4, 0], [18, 26, 18, -1.8, 10], [16, 22, 16, -4.4, -10],
+      [16, 22, 16, 3.6, 6], [18, 28, 18, 1.6, -6], [16, 22, 16, -3.8, 0], [22, 44, 22, 0, 0]
     ]}
   ];
 
@@ -169,7 +367,9 @@
   window.addEventListener('keydown', (e) => {
     const c = e.code;
     if (race.state === 'setup') {
-      if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') loadTrack(Number(c.slice(-1)) - 1);
+      if (c === 'ArrowUp' || c === 'KeyW') loadTrack((settings.track + TRACKS.length - 1) % TRACKS.length);
+      else if (c === 'ArrowDown' || c === 'KeyS') loadTrack((settings.track + 1) % TRACKS.length);
+      else if (/^Digit[1-9]$/.test(c) && Number(c.slice(5)) <= TRACKS.length) loadTrack(Number(c.slice(5)) - 1);
       else if (c === 'KeyF') settings.difficulty = (settings.difficulty + 1) % DIFFICULTY.length;
       else if (c === 'KeyG') settings.traction = (settings.traction + 1) % TRACTION.length;
       else if (c === 'KeyT') settings.manual = !settings.manual;
@@ -253,6 +453,21 @@
     const remainingY = -lastY() / CONFIG.SEGMENT_LENGTH;
     addRoad(20, 30, 20, def.close, remainingY);
 
+    // Roadside scenery for this track's zone (deterministic per segment)
+    const zone = ZONES[def.zone];
+    for (const seg of segments) {
+      seg.sprites = [];
+      const r = frac(Math.sin((seg.index + 1) * 127.1) * 43758.5453);
+      if (r < zone.density) {
+        const type = zone.scenery[Math.floor((r / zone.density) * zone.scenery.length) % zone.scenery.length];
+        seg.sprites.push({
+          type: type,
+          side: frac(r * 91.7) < 0.5 ? -1 : 1,
+          off: (type === 'building') ? 2.4 + frac(r * 57.3) * 2.0 : 1.6 + frac(r * 57.3) * 1.8
+        });
+      }
+    }
+
     trackLength = segments.length * CONFIG.SEGMENT_LENGTH;
     buildMinimap();
   }
@@ -290,7 +505,7 @@
   function loadTrack(i) {
     settings.track = i;
     buildTrack(TRACKS[i]);
-    applyPalette(i);
+    applyPalette(TRACKS[i].zone);
     paused = false;
     restartRace();
     race.state = 'setup';
@@ -543,9 +758,20 @@
       maxy = seg.p2.screen.y;
     }
 
-    // Draw AI cars back-to-front
+    // Draw scenery + AI cars back-to-front
     for (let n = CONFIG.DRAW_DISTANCE - 1; n >= 0; n--) {
       const seg = segments[(baseSegment.index + n) % segments.length];
+      for (const sp of seg.sprites) {
+        const sscale = seg.p1.screen.scale;
+        if (!sscale || sscale <= 0 || seg.p1.camera.z <= CONFIG.CAMERA_DEPTH) continue;
+        const sx = seg.p1.screen.x + sscale * sp.side * sp.off * CONFIG.ROAD_WIDTH * CONFIG.WIDTH / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, CONFIG.WIDTH, seg.clip);
+        ctx.clip();
+        drawScenery(sp.type, sx, seg.p1.screen.y, sscale);
+        ctx.restore();
+      }
       for (let i = 0; i < aiCars.length; i++) {
         const car = aiCars[i];
         const carSeg = findSegment(car.z);
@@ -571,7 +797,10 @@
       }
     }
 
+    const zone = ZONES[TRACKS[settings.track].zone];
+    if (zone.weather === 'night') drawHeadlights();
     drawPlayerCar(player.steerVisual, player.speed / CONFIG.MAX_SPEED);
+    if (zone.weather === 'snow') drawSnow();
     if (race.state === 'setup') {
       drawSetupScreen();
     } else {
@@ -664,7 +893,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = 'bold 13px monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`${TRACKS[settings.track].name}  |  ${DIFFICULTY[settings.difficulty].name}  |  TC ${TRACTION[settings.traction].name}`, 30, CONFIG.HEIGHT - 20);
+    ctx.fillText(`${TRACKS[settings.track].name} [${ZONES[TRACKS[settings.track].zone].name}]  |  ${DIFFICULTY[settings.difficulty].name}  |  TC ${TRACTION[settings.traction].name}`, 30, CONFIG.HEIGHT - 20);
   }
 
   function drawPause() {
@@ -695,14 +924,18 @@
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText('R A C E   S E T U P', W / 2, 138);
 
-    // Track list
-    ctx.font = 'bold 20px monospace';
+    // Track list (15 circuits, two columns)
+    ctx.font = 'bold 15px monospace';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#adb5bd';
-    ctx.fillText('TRACK  (keys 1 2 3)', 340, 190);
+    ctx.fillText('TRACK  (UP / DOWN arrows, keys 1-9)', 340, 182);
     for (let i = 0; i < TRACKS.length; i++) {
-      ctx.fillStyle = i === settings.track ? '#ffd166' : '#e2e8f0';
-      ctx.fillText(`${i === settings.track ? '>' : ' '} ${i + 1}. ${TRACKS[i].name}`, 360, 222 + i * 30);
+      const tx = 340 + (i < 8 ? 0 : 330);
+      const ty = 212 + (i % 8) * 24;
+      ctx.fillStyle = i === settings.track ? '#ffd166' : '#c8d3e0';
+      ctx.fillText(`${i === settings.track ? '>' : ' '}${i + 1}. ${TRACKS[i].name}`, tx, ty);
+      ctx.fillStyle = i === settings.track ? '#ffd166' : '#64748b';
+      ctx.fillText(ZONES[TRACKS[i].zone].name, tx + 182, ty);
     }
 
     const row = (y, label, value) => {
@@ -713,19 +946,19 @@
       ctx.fillStyle = '#ffd166';
       ctx.fillText(value, W - 340, y);
     };
-    row(350, 'DIFFICULTY  (F)', DIFFICULTY[settings.difficulty].name);
-    row(386, 'TRACTION ASSIST  (G)', TRACTION[settings.traction].name);
-    row(422, 'TRANSMISSION  (T)', settings.manual ? 'MANUAL' : 'AUTOMATIC');
+    row(430, 'DIFFICULTY  (F)', DIFFICULTY[settings.difficulty].name);
+    row(462, 'TRACTION ASSIST  (G)', TRACTION[settings.traction].name);
+    row(494, 'TRANSMISSION  (T)', settings.manual ? 'MANUAL' : 'AUTOMATIC');
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#06d6a0';
     ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('PRESS ENTER TO START', W / 2, 500);
+    ctx.fillText('PRESS ENTER TO START', W / 2, 540);
 
     ctx.fillStyle = '#adb5bd';
     ctx.font = '15px monospace';
-    ctx.fillText('ARROWS / WASD  drive      SPACE  handbrake      Q / E  shift (manual)', W / 2, 548);
-    ctx.fillText('P  pause      ESC  back to this screen', W / 2, 572);
+    ctx.fillText('ARROWS / WASD  drive      SPACE  handbrake      Q / E  shift (manual)', W / 2, 588);
+    ctx.fillText('P  pause      ESC  back to this screen', W / 2, 612);
   }
 
   function drawRaceHUD() {
@@ -1083,6 +1316,7 @@
     lastTime = now;
 
     update(dt);
+    updateWeather(dt);
     render();
 
     requestAnimationFrame(frame);
