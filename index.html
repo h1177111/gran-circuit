@@ -40,6 +40,7 @@
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
+    pointer-events: none; /* let clicks reach the canvas while the wheel menu is up */
   }
   .screen {
     position: absolute;
@@ -153,6 +154,117 @@
   }
   .wheel-btn.primary:hover, .wheel-btn.primary:focus-visible { box-shadow: 0 8px 28px rgba(47,111,237,0.35); transform: translateY(-2px); }
 
+  /* ---- Dark mode ---- */
+  html.dark, html.dark body { background: #080b10; }
+  html.dark .screen {
+    background: linear-gradient(160deg, rgba(9,13,19,0.97) 0%, rgba(5,8,12,0.985) 60%, rgba(3,5,8,1) 100%);
+  }
+  html.dark .wheel-panel {
+    background: linear-gradient(180deg, #151d28 0%, #0e141d 100%);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.07);
+  }
+  html.dark .wheel-panel-head { border-bottom-color: rgba(255,255,255,0.08); }
+  html.dark .wheel-panel-title { color: #eaf1ff; }
+  html.dark .wheel-panel-sub { color: #5b9dff; }
+  html.dark .wheel-row { background: rgba(255,255,255,0.045); }
+  html.dark .wheel-row:hover { background: rgba(255,255,255,0.075); }
+  html.dark .wheel-row-label { color: #93a1b5; }
+  html.dark .wheel-sel-btn {
+    background: #1a2330;
+    border-color: rgba(255,255,255,0.12);
+    color: #9aa8bd;
+  }
+  html.dark .wheel-sel-btn:hover, html.dark .wheel-sel-btn:focus-visible {
+    border-color: #5b9dff;
+    color: #7db0ff;
+    background: rgba(91,157,255,0.14);
+  }
+  html.dark .wheel-sel-val { color: #eaf1ff; background: rgba(255,255,255,0.07); }
+  html.dark .wheel-btn {
+    background: #1a2330;
+    border-color: rgba(255,255,255,0.12);
+    color: #9aa8bd;
+  }
+  html.dark .wheel-btn:hover, html.dark .wheel-btn:focus-visible {
+    border-color: #5b9dff;
+    color: #7db0ff;
+    background: rgba(91,157,255,0.14);
+  }
+  html.dark .wheel-btn.primary {
+    border-color: #3f7bf0;
+    color: #fff;
+    background: linear-gradient(180deg, #2f6fed 0%, #1d4ec4 100%);
+  }
+  html.dark .wheel-btn.primary:hover, html.dark .wheel-btn.primary:focus-visible {
+    box-shadow: 0 8px 28px rgba(47,111,237,0.45);
+  }
+
+  /* ---- Arcade starting-grid picker ---- */
+  .arcade-layout { display: flex; gap: 28px; align-items: flex-start; }
+  .arcade-layout .wheel-rows { flex: 1; min-width: 0; }
+  .grid-side { width: 168px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .grid-card {
+    position: relative; width: 150px; height: 228px; border-radius: 24px;
+    background: rgba(120,134,155,0.22);
+    box-shadow: inset 0 0 0 1px rgba(120,134,155,0.18);
+  }
+  .grid-dot {
+    position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+    border: 0; padding: 0; border-radius: 50%;
+    background: #0b0f16; color: transparent;
+    font: 700 11px "Segoe UI","Helvetica Neue",Arial,sans-serif;
+    cursor: pointer;
+    transition: transform .15s, background .15s, box-shadow .15s, color .15s;
+  }
+  .grid-dot:hover, .grid-dot:focus-visible { transform: scale(1.18); color: #fff; outline: none; }
+  .grid-dot.sel { background: #2f6fed; color: #fff; transform: scale(1.18); box-shadow: 0 0 0 5px rgba(47,111,237,0.25); }
+  .grid-pos {
+    font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #16202e;
+    font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif;
+    background: rgba(120,134,155,0.08); border-radius: 10px; padding: 6px 16px;
+  }
+  html.dark .grid-card { background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07); }
+  html.dark .grid-dot { background: #c4cfdf; }
+  html.dark .grid-dot:hover, html.dark .grid-dot:focus-visible { color: #0b0f16; }
+  html.dark .grid-dot.sel { background: #3d82ff; color: #fff; box-shadow: 0 0 0 5px rgba(91,157,255,0.28); }
+  html.dark .grid-pos { color: #eaf1ff; background: rgba(255,255,255,0.07); }
+  @media (max-width: 720px) {
+    .arcade-layout { flex-direction: column; align-items: stretch; }
+    .grid-side { width: auto; }
+  }
+
+  /* ---- Traffic Run ---- */
+  .traffic-desc {
+    margin-top: 18px;
+    min-height: 42px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 1.5px;
+    color: #6b7686;
+    font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif;
+  }
+  .tr-breakdown { display: flex; flex-direction: column; gap: 6px; }
+  .tr-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 10px;
+    border-radius: 14px;
+    background: rgba(120,134,155,0.06);
+    font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #6b7686;
+  }
+  .tr-line strong { font-size: 16px; color: #16202e; letter-spacing: 1px; }
+  .tr-line.best strong { color: #2f6fed; }
+  html.dark .traffic-desc { color: #93a1b5; }
+  html.dark .tr-line { background: rgba(255,255,255,0.045); color: #93a1b5; }
+  html.dark .tr-line strong { color: #eaf1ff; }
+  html.dark .tr-line.best strong { color: #7db0ff; }
+
   /* ---- Finish bar over race ---- */
   #finishbar {
     position: absolute;
@@ -163,6 +275,7 @@
     padding: 14px;
     background: linear-gradient(0deg, rgba(7,9,13,0.9), transparent);
     transition: opacity .3s, transform .3s;
+    pointer-events: auto;
   }
   #finishbar.hidden { opacity: 0; pointer-events: none; transform: translateY(20px); }
 
@@ -181,6 +294,7 @@
     background: rgba(16,22,32,0.92);
     box-shadow: 0 8px 30px rgba(0,0,0,0.5);
     transition: opacity .25s, transform .25s;
+    pointer-events: none;
   }
   #toast.hidden { opacity: 0; transform: translate(-50%, -18px); pointer-events: none; }
 </style>
@@ -190,12 +304,19 @@
 <div id="ui">
   <!-- ARCADE SETUP -->
   <div class="screen" id="scr-arcade">
-    <div class="wheel-panel">
+    <div class="wheel-panel" style="width:min(900px,94vw)">
       <div class="wheel-panel-head">
         <div class="wheel-panel-title">ARCADE MODE</div>
         <div class="wheel-panel-sub">R A C E &nbsp; S E T U P</div>
       </div>
-      <div id="arcadeRows" class="wheel-rows"></div>
+      <div class="arcade-layout">
+        <div id="arcadeRows" class="wheel-rows"></div>
+        <div class="grid-side">
+          <div class="wheel-row-label">STARTING GRID</div>
+          <div class="grid-card" id="gridCard" role="group" aria-label="Starting grid"></div>
+          <div class="grid-pos" id="gridPosLabel">P7 / 7</div>
+        </div>
+      </div>
       <div class="wheel-panel-actions">
         <button class="wheel-btn" data-back>BACK</button>
         <button class="wheel-btn primary" id="btnStartRace">START RACE</button>
@@ -248,6 +369,37 @@
     </div>
   </div>
 
+  <!-- TRAFFIC RUN SETUP -->
+  <div class="screen" id="scr-traffic">
+    <div class="wheel-panel" style="width:min(560px,92vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title">TRAFFIC RUN</div>
+        <div class="wheel-panel-sub">H I G H W A Y &nbsp; S U R V I V A L</div>
+      </div>
+      <div id="trafficRows" class="wheel-rows"></div>
+      <div id="trafficDesc" class="traffic-desc"></div>
+      <div class="wheel-panel-actions">
+        <button class="wheel-btn" data-back>BACK</button>
+        <button class="wheel-btn primary" id="btnStartTraffic">START RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAFFIC RUN GAME OVER -->
+  <div class="screen" id="scr-trover">
+    <div class="wheel-panel" style="width:min(560px,92vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title" id="trOverTitle">RUN OVER</div>
+        <div class="wheel-panel-sub" id="trOverSub">TRAFFIC RUN</div>
+      </div>
+      <div id="trBreakdown" class="tr-breakdown"></div>
+      <div class="wheel-panel-actions">
+        <button class="wheel-btn" id="btnTrMenu">MENU</button>
+        <button class="wheel-btn primary" id="btnTrRetry">RETRY</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FINISH BAR -->
   <div id="finishbar" class="hidden">
     <button class="act-btn" id="btnRestart">RESTART</button>
@@ -283,7 +435,12 @@
     CENTRIFUGAL: 0.32,
     STEER_SPEED: 2.2,
     TOTAL_LAPS: 3,
-    AI_COUNT: 6
+    AI_COUNT: 6,
+    // Crash hitbox (shared by Traffic Run and Race). Measured where the player's car is DRAWN
+    // (HIT_Z units ahead of the camera), not at the camera.
+    HIT_Z: 930,
+    HIT_HALF_DEPTH: 120,    // front/back reach of the hitbox (smaller = need to be closer to crash)
+    HIT_HALF_WIDTH: 0.20    // side reach in road units (road edge = 1.0). Touching sprites is ~0.24
   };
 
   // Free drive tuning
@@ -294,6 +451,23 @@
     TOD_CYCLE: 240,       // seconds for a full day-sunset-night cycle
     TRAFFIC_COUNT: 5,
     U_PER_KM: 180000      // internal units per kilometre
+  };
+
+  // Traffic Run tuning
+  const TR = {
+    LANES: 4,
+    TWO_WAY_LANES: 6,
+    BASE_TRAFFIC: 7,
+    MAX_TRAFFIC: 20,
+    CHECKPOINT_DIST: 45000,
+    CHECKPOINT_TIME: 6,
+    CRASH_TIME_PENALTY: 8,
+    START_CLEAR: 20000,     // nothing spawns closer than this to you at the start of a run
+    SPAWN_MIN: 70000,       // new traffic appears at least this far ahead (view distance is 60000)
+    SPAWN_MAX: 110000,
+    DESPAWN_AHEAD: 130000,
+    DESPAWN_BEHIND: 12000,  // cars you left behind are removed so new ones can spawn ahead
+    LANE_GAP: 9000          // min spacing between cars spawned in the same lane
   };
 
   // Corner warning + gear-flash tuning
@@ -322,11 +496,41 @@
   // =========================================================================
   // SETTINGS, PALETTES, GEARS
   // =========================================================================
-  const settings = { track: 0, difficulty: 1, traction: 1, manual: false };
+  const settings = { track: 0, difficulty: 1, traction: 1, manual: false, dark: false, gridPos: CONFIG.AI_COUNT };
+  try { settings.dark = localStorage.getItem('gc-dark-mode') === '1'; } catch (e) {}
+  try {
+    const gp = Number(localStorage.getItem('gc-grid-pos'));
+    if (Number.isInteger(gp) && gp >= 0 && gp <= CONFIG.AI_COUNT && localStorage.getItem('gc-grid-pos') !== null) settings.gridPos = gp;
+  } catch (e) {}
   let paused = false;
 
   const freeDrive = { active: false, traffic: true, distance: 0, topSpeed: 0, time: 0, night: 0, zoneIdx: 0 };
   const fd = { absBase: 0, lastCurve: 0 };
+
+  // Traffic Run state
+  const trafficRun = {
+    active: false, over: false, finalCrash: false,
+    mode: 'endless', modeIndex: 0, lanes: TR.LANES,
+    score: 0, distance: 0, time: 0, timeLeft: 60,
+    combo: 1, comboTimer: 0, closePasses: 0, checkpoints: 0,
+    nextCheckpoint: TR.CHECKPOINT_DIST,
+    best: 0, zoneIdx: 0, night: 0,
+    shake: 0, spin: 0, slowmo: 0, invuln: 0,
+    creditsEarned: 0, breakdown: {}
+  };
+  try { trafficRun.best = Number(localStorage.getItem('gc-traffic-best')) || 0; } catch (e) {}
+
+  // Credits: simple Cr. wallet ready for a future economy system.
+  let credits = 0;
+  try { credits = Number(localStorage.getItem('gc-credits')) || 0; } catch (e) {}
+  function saveCredits() { try { localStorage.setItem('gc-credits', String(credits)); } catch (e) {} }
+
+  // Garage hook: use a selected garage car when one exists, otherwise the default red car.
+  let playerCarColor = '#d62828';
+  try {
+    const g = window.garage;
+    if (g && g.selectedCar && g.selectedCar.color) playerCarColor = g.selectedCar.color;
+  } catch (e) {}
 
   const DIFFICULTY = [
     { name: 'EASY',   aiSpeed: 0.86, lookahead: 600,  steer: 2.2 },
@@ -491,7 +695,9 @@
   // ---- Weather: snow particles + night headlights ----
   const snow = [];
   function updateWeather(dt) {
-    const wzone = freeDrive.active ? ZONES[freeDrive.zoneIdx] : ZONES[TRACKS[settings.track].zone];
+    const wzone = freeDrive.active ? ZONES[freeDrive.zoneIdx]
+      : trafficRun.active ? ZONES[trafficRun.zoneIdx]
+      : ZONES[TRACKS[settings.track].zone];
     if (wzone.weather !== 'snow') {
       if (snow.length > 0) snow.length = Math.max(0, snow.length - 4);
       return;
@@ -647,8 +853,23 @@
     const c = e.code;
     if (wheel.active) return; // wheel menu handles its own keys
     if (race.state === 'setup') return; // menus handle their own keys
+    if (trafficRun.active) {
+      if (c === 'Escape' || c === 'KeyP') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exitTrafficRun();
+      }
+      if (settings.manual && race.state === 'racing' && !paused && !e.repeat) {
+        if (c === 'KeyE' && player.gear < 6) player.gear++;
+        if (c === 'KeyQ' && player.gear > 1) player.gear--;
+      }
+      return;
+    }
     if (freeDrive.active) {
       if (c === 'Escape' || c === 'KeyP') {
+        // Stop here so the menu key handler below doesn't instantly resume the pause screen.
+        e.preventDefault();
+        e.stopImmediatePropagation();
         if (paused) resumeFree(); else pauseFree();
       }
       if (settings.manual && race.state === 'racing' && !paused && !e.repeat) {
@@ -682,7 +903,7 @@
 
   function addSegment(curve, y) {
     const n = segments.length;
-    const abs = freeDrive.active ? fd.absBase + n : n;
+    const abs = (freeDrive.active || trafficRun.active) ? fd.absBase + n : n;
     segments.push({
       index: abs,
       p1: { world: { y: lastY(), z: abs * CONFIG.SEGMENT_LENGTH }, camera: {}, screen: {} },
@@ -694,7 +915,7 @@
 
   // Segment fetch: absolute indices in free drive, modulo wrap in race mode
   function segFetch(i) {
-    if (freeDrive.active) {
+    if (freeDrive.active || trafficRun.active) {
       const k = i - fd.absBase;
       return segments[Math.max(0, Math.min(segments.length - 1, k))];
     }
@@ -819,7 +1040,7 @@
   }
 
   function findSegment(z) {
-    if (freeDrive.active) {
+    if (freeDrive.active || trafficRun.active) {
       const k = Math.floor(z / CONFIG.SEGMENT_LENGTH) - fd.absBase;
       return segments[Math.max(0, Math.min(segments.length - 1, k))];
     }
@@ -879,15 +1100,23 @@
     drawPolygon(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, roadColor);
 
     // Lane markings (dashed on light segments)
+    const lanes = trafficRun.active ? trafficRun.lanes : CONFIG.LANES;
     if (!isDark) {
-      const laneW1 = (w1 * 2) / CONFIG.LANES;
-      const laneW2 = (w2 * 2) / CONFIG.LANES;
+      const laneW1 = (w1 * 2) / lanes;
+      const laneW2 = (w2 * 2) / lanes;
       let lanex1 = x1 - w1 + laneW1;
       let lanex2 = x2 - w2 + laneW2;
-      for (let i = 1; i < CONFIG.LANES; i++) {
+      for (let i = 1; i < lanes; i++) {
         drawPolygon(lanex1 - l1 / 2, y1, lanex1 + l1 / 2, y1, lanex2 + l2 / 2, y2, lanex2 - l2 / 2, y2, COLORS.LANE);
         lanex1 += laneW1;
         lanex2 += laneW2;
+      }
+      // Double yellow centre divider in Two-Way mode
+      if (trafficRun.active && trafficRun.mode === 'twoway') {
+        const yw1 = Math.max(1.5, l1 * 1.6), yw2 = Math.max(1.5, l2 * 1.6);
+        drawPolygon(x1 - yw1, y1, x1 + yw1, y1, x2 + yw2, y2, x2 - yw2, y2, '#ffd166');
+        drawPolygon(x1 - yw1 * 2.4, y1, x1 - yw1 * 1.4, y1, x2 - yw2 * 1.4, y2, x2 - yw2 * 2.4, y2, '#ffd166');
+        drawPolygon(x1 + yw1 * 1.4, y1, x1 + yw1 * 2.4, y1, x2 + yw2 * 2.4, y2, x2 + yw2 * 1.4, y2, '#ffd166');
       }
     }
   }
@@ -937,7 +1166,7 @@
     ctx.fillRect(-66, 8, 132, 18);
 
     // Main body
-    ctx.fillStyle = '#d62828';
+    ctx.fillStyle = playerCarColor;
     ctx.beginPath();
     ctx.moveTo(-68, 10);
     ctx.lineTo(-56, -22);
@@ -957,7 +1186,7 @@
     ctx.fill();
 
     // Roof highlight
-    ctx.fillStyle = '#e63946';
+    ctx.fillStyle = shade(playerCarColor, 1.18);
     ctx.fillRect(-32, -46, 64, 5);
 
     // Tail lights
@@ -974,10 +1203,17 @@
     ctx.restore();
   }
 
-  function drawCarSprite(cx, cy, scale, color, braking) {
+  function drawCarSprite(cx, cy, scale, color, braking, type) {
     const w = CONFIG.CAR_WORLD_WIDTH * scale * CONFIG.WIDTH * 0.5;
     const h = (CONFIG.CAR_WORLD_WIDTH * 76 / 136) * scale * CONFIG.WIDTH * 0.5;
     if (w < 1 || h < 1) return;
+
+    const isTruck = type === 'truck';
+    const isVan = type === 'van';
+    const bodyH = isTruck ? 70 : isVan ? 60 : 48;
+    const cabinH = isTruck ? 80 : isVan ? 70 : 68;
+    const bodyW = isTruck ? 68 : isVan ? 64 : 64;
+    const cabinW = isTruck ? 52 : isVan ? 48 : 42;
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -994,6 +1230,10 @@
     ctx.fillStyle = '#181818';
     ctx.fillRect(-70, -24, 22, 24);
     ctx.fillRect(48, -24, 22, 24);
+    if (isTruck) {
+      ctx.fillRect(-70, 30, 22, 24);
+      ctx.fillRect(48, 30, 22, 24);
+    }
 
     // Lower bumper
     ctx.fillStyle = '#222222';
@@ -1002,33 +1242,50 @@
     // Main body
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.moveTo(-64, -18);
-    ctx.lineTo(-52, -48);
-    ctx.lineTo(52, -48);
-    ctx.lineTo(64, -18);
+    ctx.moveTo(-bodyW, -18);
+    ctx.lineTo(-bodyW + 12, -bodyH);
+    ctx.lineTo(bodyW - 12, -bodyH);
+    ctx.lineTo(bodyW, -18);
     ctx.closePath();
     ctx.fill();
 
     // Cabin / rear window
     ctx.fillStyle = '#1d3557';
     ctx.beginPath();
-    ctx.moveTo(-42, -48);
-    ctx.lineTo(-30, -68);
-    ctx.lineTo(30, -68);
-    ctx.lineTo(42, -48);
+    ctx.moveTo(-cabinW, -bodyH);
+    ctx.lineTo(-cabinW + 12, -cabinH);
+    ctx.lineTo(cabinW - 12, -cabinH);
+    ctx.lineTo(cabinW, -bodyH);
     ctx.closePath();
     ctx.fill();
 
+    // Trailer box for truck
+    if (isTruck) {
+      ctx.fillStyle = shade(color, 0.85);
+      ctx.fillRect(-60, 10, 120, 60);
+      ctx.fillStyle = '#222';
+      ctx.fillRect(-58, 12, 116, 56);
+    }
+
     // Tail lights
     ctx.fillStyle = braking ? '#ff4d4d' : '#9b1c1c';
-    ctx.fillRect(-54, -38, 20, 9);
-    ctx.fillRect(34, -38, 20, 9);
+    const lightY = isTruck ? 58 : -38;
+    ctx.fillRect(-54, lightY, 20, 9);
+    ctx.fillRect(34, lightY, 20, 9);
 
     ctx.restore();
   }
 
   function render() {
     ctx.clearRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+
+    let shx = 0, shy = 0;
+    if (trafficRun.shake > 0) {
+      shx = (Math.random() - 0.5) * 14 * trafficRun.shake;
+      shy = (Math.random() - 0.5) * 10 * trafficRun.shake;
+    }
+    ctx.save();
+    ctx.translate(shx, shy);
 
     const baseSegment = findSegment(player.z);
     const basePercent = (player.z % CONFIG.SEGMENT_LENGTH) / CONFIG.SEGMENT_LENGTH;
@@ -1095,16 +1352,20 @@
             ctx.beginPath();
             ctx.rect(0, 0, CONFIG.WIDTH, seg.clip);
             ctx.clip();
-            drawCarSprite(spriteX, spriteY, spriteScale, car.color, false);
+            drawCarSprite(spriteX, spriteY, spriteScale, car.color, false, car.type);
             ctx.restore();
           }
         }
       }
     }
 
-    const zone = freeDrive.active ? ZONES[freeDrive.zoneIdx] : ZONES[TRACKS[settings.track].zone];
-    if (zone.weather === 'night' || (freeDrive.active && freeDrive.night > 0.5)) drawHeadlights();
+    const zone = trafficRun.active ? ZONES[trafficRun.zoneIdx] : freeDrive.active ? ZONES[freeDrive.zoneIdx] : ZONES[TRACKS[settings.track].zone];
+    const isNight = (zone.weather === 'night') || (trafficRun.active && trafficRun.night > 0.5) || (freeDrive.active && freeDrive.night > 0.5);
+    if (isNight) drawHeadlights();
+    const blink = trafficRun.invuln > 0 && (Math.floor(trafficRun.invuln * 12) % 2 === 0);
+    if (blink) ctx.globalAlpha = 0.5;
     drawPlayerCar(player.steerVisual, player.speed / CONFIG.MAX_SPEED);
+    ctx.globalAlpha = 1;
     if (zone.weather === 'snow') drawSnow();
     if (race.state === 'setup') {
       // Attract-mode dim behind the menu UI
@@ -1114,6 +1375,7 @@
       drawRaceHUD();
       if (paused) drawPause();
     }
+    ctx.restore();
   }
 
   // =========================================================================
@@ -1304,6 +1566,7 @@
   }
 
   function drawRaceHUD() {
+    if (trafficRun.active) { drawTrafficHUD(); return; }
     if (freeDrive.active) { drawFreeHUD(); return; }
     // Speedometer (bottom-right)
     const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
@@ -1442,14 +1705,18 @@
   const aiCars = [];
 
   function restartRace() {
-    player.x = -0.35;
-    player.z = 0;
+    const slotCount = CONFIG.AI_COUNT + 1;
+    const playerSlot = Math.max(0, Math.min(slotCount - 1, settings.gridPos));
+    const pg = gridSlot(playerSlot);
+    player.x = pg.x;
+    player.z = pg.z;
     player.speed = 0;
     player.steerVisual = 0;
     player.skyOffset = 0;
     player.lap = 1;
-    player.totalProgress = 0;
-    player.position = CONFIG.AI_COUNT + 1;
+    player.totalProgress = pg.z;
+    player.position = playerSlot + 1;
+    trafficRun.shake = 0; trafficRun.spin = 0; trafficRun.invuln = 0;
     player.gear = 1;
     player.rpm = 0.2;
 
@@ -1462,24 +1729,47 @@
     race.results = [];
 
     aiCars.length = 0;
-    for (let i = 0; i < CONFIG.AI_COUNT; i++) {
-      const row = Math.floor(i / 2) + 1;
-      const col = (i % 2 === 0) ? 0.35 : -0.35;
-      const startZ = row * 350;
+    // Fixed grid: every slot always sits in the same place. Rivals fill the slots you don't use,
+    // front to back, and the rival at the front of the grid is the fastest one.
+    let rivalNo = 0;
+    for (let slot = 0; slot < slotCount; slot++) {
+      if (slot === playerSlot) continue;
+      const g = gridSlot(slot);
+      const i = rivalNo++;
+      const skill = CONFIG.AI_COUNT - 1 - i;
       aiCars.push({
         name: `RIVAL ${i + 1}`,
         color: AI_COLORS[i % AI_COLORS.length],
-        x: col,
-        targetX: col,
-        z: startZ,
+        x: g.x,
+        targetX: g.x,
+        z: g.z,
         speed: 0,
-        maxSpeed: Math.min(CONFIG.MAX_SPEED, CONFIG.MAX_SPEED * (0.72 + (i / CONFIG.AI_COUNT) * 0.18) * DIFFICULTY[settings.difficulty].aiSpeed),
+        maxSpeed: Math.min(CONFIG.MAX_SPEED, CONFIG.MAX_SPEED * (0.72 + (skill / CONFIG.AI_COUNT) * 0.18) * DIFFICULTY[settings.difficulty].aiSpeed),
         lap: 1,
-        totalProgress: startZ,
+        totalProgress: g.z,
         finished: false,
         finishTime: 0
       });
     }
+  }
+
+  // Starting grid layout, slot 0 = P1 (front). Columns: 0 left, 1 middle, 2 right.
+  const GRID_COLS = [0, 1, 2, 1, 0, 1, 2];
+  const GRID_X = [-0.5, 0, 0.5];
+  const GRID_ROW_Z = 500;   // distance between grid rows
+  function gridSlot(slot) {
+    return { x: GRID_X[GRID_COLS[slot % GRID_COLS.length]], z: (CONFIG.AI_COUNT - slot) * GRID_ROW_Z };
+  }
+
+  // Crash with a rival in a race (same feel as Traffic Run: shake, spin, 1.5s grace, speed loss)
+  function raceCrash(car, dz) {
+    trafficRun.shake = 0.8;
+    trafficRun.spin = 0.7;
+    trafficRun.invuln = 1.5;
+    if (dz < 0) car.speed *= 0.5;          // rival ran into the back of you
+    else player.speed *= 0.35;             // you ran into the back of the rival
+    const nudge = player.x >= car.x ? 0.2 : -0.2;
+    player.x = Math.max(-2.0, Math.min(2.0, player.x + nudge));
   }
 
   function updateAI(dt) {
@@ -1525,6 +1815,7 @@
 
   function update(dt) {
     if (race.state === 'setup' || paused) return;
+    if (trafficRun.active) { updateTrafficRun(dt); return; }
     if (freeDrive.active) { updateFree(dt); return; }
 
     if (race.state === 'countdown') {
@@ -1545,6 +1836,9 @@
 
     race.lapTime += dt;
     race.totalTime += dt;
+    trafficRun.shake = Math.max(0, trafficRun.shake - dt * 3);
+    trafficRun.spin = Math.max(0, trafficRun.spin - dt * 2);
+    trafficRun.invuln = Math.max(0, trafficRun.invuln - dt);
 
     const input = getInput();
     const playerSegment = findSegment(player.z);
@@ -1584,6 +1878,7 @@
     if (input.left) steer -= 1;
     if (input.right) steer += 1;
     player.steerVisual += (steer - player.steerVisual) * Math.min(1, dt * 10);
+    if (trafficRun.spin > 0) player.steerVisual = Math.sin(trafficRun.spin * 12) * 3;
 
     const dx = dt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
     player.x += steer * dx;
@@ -1638,13 +1933,13 @@
       if (car.totalProgress > player.totalProgress) {
         pos++;
       }
-      let dz = Math.abs(car.z - player.z);
-      if (dz > trackLength / 2) dz = trackLength - dz;
-      if (dz < 160 && Math.abs(car.x - player.x) < 0.28) {
-        player.speed *= 0.65;
-        const nudge = player.x >= car.x ? 0.18 : -0.18;
-        player.x = Math.max(-2.0, Math.min(2.0, player.x + nudge));
+      let dz = car.z - (player.z + CONFIG.HIT_Z);
+      if (dz > trackLength / 2) dz -= trackLength; else if (dz < -trackLength / 2) dz += trackLength;
+      const crossed = car.prevHz !== undefined && car.prevHz * dz < 0 && Math.abs(car.prevHz) < 3000;
+      if ((Math.abs(dz) < CONFIG.HIT_HALF_DEPTH || crossed) && Math.abs(car.x - player.x) < CONFIG.HIT_HALF_WIDTH && trafficRun.invuln <= 0) {
+        raceCrash(car, dz);
       }
+      car.prevHz = dz;
     }
     player.position = pos;
   }
@@ -1823,6 +2118,7 @@
 
   function startFreeDrive() {
     freeDrive.active = true;
+    trafficRun.shake = 0; trafficRun.spin = 0; trafficRun.invuln = 0;
     freeDrive.traffic = fdRow.value === 1;
     freeDrive.distance = 0;
     freeDrive.topSpeed = 0;
@@ -1855,6 +2151,384 @@
   function resumeFree() { paused = false; showScreen(null); }
   function refreshFreePause() {
     $('btnFreeTraffic').textContent = `TRAFFIC: ${freeDrive.traffic ? 'ON' : 'OFF'}`;
+  }
+
+  // =========================================================================
+  // TRAFFIC RUN: endless highway survival
+  // =========================================================================
+
+  function trNightAmount() {
+    const t = frac(trafficRun.time / FD.TOD_CYCLE);
+    if (t < 0.45) return 0;
+    if (t < 0.60) return (t - 0.45) / 0.15;
+    if (t < 0.90) return 1;
+    return 1 - (t - 0.90) / 0.10;
+  }
+
+  function trPalette() {
+    const pos = player.z / FD.ZONE_LEN;
+    const i = Math.floor(pos) % ZONES.length;
+    const j = (i + 1) % ZONES.length;
+    trafficRun.zoneIdx = i;
+    let t = frac(pos);
+    t = t > 0.82 ? (t - 0.82) / 0.18 : 0;
+    t = t * t * (3 - 2 * t);
+    const A = PALETTES[i], B = PALETTES[j];
+    for (const k in A) COLORS[k] = t > 0 ? lerpHex(A[k], B[k], t) : A[k];
+    const na = trNightAmount();
+    trafficRun.night = na;
+    if (na > 0) {
+      for (const k of ['SKY_TOP', 'SKY_BOT', 'HILLS_FAR', 'HILLS_NEAR', 'GRASS_LIGHT', 'GRASS_DARK'])
+        COLORS[k] = shade(COLORS[k], 1 - na * 0.72);
+      COLORS.ROAD_LIGHT = shade(COLORS.ROAD_LIGHT, 1 - na * 0.35);
+      COLORS.ROAD_DARK = shade(COLORS.ROAD_DARK, 1 - na * 0.35);
+    }
+  }
+
+  // Lane centres match the lanes drawn on the road (road edge = +-1). In Two-Way the left half
+  // is oncoming traffic and the right half is your direction.
+  function trLaneX(laneIdx) {
+    return -1 + (laneIdx + 0.5) * 2 / trafficRun.lanes;
+  }
+
+  // Spawn one traffic car well ahead of the player (outside the view distance) so it never pops in
+  // in front of you. initial=true is for the start of a run (already on the road, but never close).
+  function spawnTrafficCar(initial) {
+    const twoway = trafficRun.mode === 'twoway';
+    const half = trafficRun.lanes / 2;
+    const oncoming = twoway && Math.random() < 0.35;
+    const laneIdx = oncoming ? Math.floor(Math.random() * half)
+      : twoway ? half + Math.floor(Math.random() * half)
+      : Math.floor(Math.random() * trafficRun.lanes);
+    const x = trLaneX(laneIdx);
+    const lo = initial ? TR.START_CLEAR : TR.SPAWN_MIN;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const z = player.z + lo + Math.random() * (TR.SPAWN_MAX - lo);
+      let clear = true;
+      for (let k = 0; k < aiCars.length; k++) {
+        const o = aiCars[k];
+        if (Math.abs(o.targetX - x) < 0.3 && Math.abs(o.z - z) < TR.LANE_GAP) { clear = false; break; }
+      }
+      if (!clear) continue;
+      const car = { lap: 1, totalProgress: 0, finished: false, finishTime: 0, passed: false, x: x, targetX: x, z: z };
+      if (oncoming) {
+        car.speed = car.maxSpeed = -(CONFIG.MAX_SPEED * (0.2 + Math.random() * 0.25));
+        car.type = Math.random() < 0.3 ? 'truck' : Math.random() < 0.5 ? 'van' : 'sedan';
+      } else {
+        car.speed = car.maxSpeed = CONFIG.MAX_SPEED * (0.18 + Math.random() * 0.22);
+        car.type = Math.random() < 0.25 ? 'truck' : Math.random() < 0.5 ? 'van' : 'sedan';
+      }
+      car.color = AI_COLORS[Math.random() * AI_COLORS.length | 0];
+      aiCars.push(car);
+      return true;
+    }
+    return false;
+  }
+
+  function startTrafficRun() {
+    trafficRun.active = true;
+    trafficRun.over = false;
+    trafficRun.finalCrash = false;
+    trafficRun.score = 0;
+    trafficRun.distance = 0;
+    trafficRun.time = 0;
+    trafficRun.combo = 1;
+    trafficRun.comboTimer = 0;
+    trafficRun.closePasses = 0;
+    trafficRun.checkpoints = 0;
+    trafficRun.nextCheckpoint = TR.CHECKPOINT_DIST;
+    trafficRun.shake = 0;
+    trafficRun.spin = 0;
+    trafficRun.slowmo = 0;
+    trafficRun.invuln = 0;
+    trafficRun.creditsEarned = 0;
+    trafficRun.breakdown = {};
+    trafficRun.mode = trafficModes[trafficRun.modeIndex].toLowerCase().replace(/[^a-z]/g, '');
+    trafficRun.lanes = trafficRun.mode === 'twoway' ? TR.TWO_WAY_LANES : TR.LANES;
+    trafficRun.timeLeft = trafficRun.mode === 'timetrial' ? 60 : 0;
+
+    freeDrive.active = false;
+    segments.length = 0;
+    fd.absBase = 0;
+    fd.lastCurve = 0;
+    player.x = 0; player.z = 0; player.speed = 0;
+    player.steerVisual = 0; player.skyOffset = 0;
+    player.gear = 1; player.rpm = 0.2;
+    aiCars.length = 0;
+    if (trafficRun.mode === 'twoway') player.x = trLaneX(trafficRun.lanes - 2);   // right half, your direction
+    race.state = 'racing';
+    paused = false;
+    ensureRoad();
+    trPalette();
+    for (let i = 0; i < TR.BASE_TRAFFIC; i++) spawnTrafficCar(true);
+    showScreen(null);
+  }
+
+  function exitTrafficRun() {
+    trafficRun.active = false;
+    trafficRun.over = false;
+    paused = false;
+    loadTrack(0);
+    restartRace();
+    race.state = 'setup';
+    closeToWheel();
+  }
+
+  function endTrafficRun() {
+    trafficRun.over = true;
+    trafficRun.finalCrash = true;
+    trafficRun.slowmo = 1.2;
+
+    const bestKey = 'gc-traffic-best-' + trafficRun.mode;
+    let best = 0;
+    try { best = Number(localStorage.getItem(bestKey)) || 0; } catch (e) {}
+    if (trafficRun.score > best) {
+      try { localStorage.setItem(bestKey, String(Math.floor(trafficRun.score))); } catch (e) {}
+      best = Math.floor(trafficRun.score);
+    }
+    trafficRun.best = best;
+
+    const earned = Math.floor(trafficRun.score / 100);
+    trafficRun.creditsEarned = earned;
+    credits += earned;
+    saveCredits();
+
+    trafficRun.breakdown = {
+      'Distance': Math.floor(trafficRun.distance / FD.U_PER_KM * 10) / 10 + ' km',
+      'Close Passes': trafficRun.closePasses,
+      'Checkpoints': trafficRun.checkpoints,
+      'Max Combo': 'x' + trafficRun.combo,
+      'Time Bonus': trafficRun.mode === 'timetrial' ? Math.floor(trafficRun.timeLeft) + 's' : 'N/A'
+    };
+
+    const title = $('trOverTitle');
+    const sub = $('trOverSub');
+    const bd = $('trBreakdown');
+    title.textContent = 'RUN OVER';
+    sub.textContent = 'TRAFFIC RUN  |  ' + trafficModes[trafficRun.modeIndex];
+    bd.innerHTML = '';
+    for (const [k, v] of Object.entries(trafficRun.breakdown)) {
+      const row = document.createElement('div');
+      row.className = 'tr-line' + (k === 'Best Score' ? ' best' : '');
+      row.innerHTML = `<span>${k}</span><strong>${v}</strong>`;
+      bd.appendChild(row);
+    }
+    const creditRow = document.createElement('div');
+    creditRow.className = 'tr-line';
+    creditRow.innerHTML = `<span>CREDITS EARNED</span><strong>+${earned} Cr.</strong>`;
+    bd.appendChild(creditRow);
+
+    showScreen('scr-trover');
+  }
+
+  function crashTrafficRun(heavyBrake) {
+    if (trafficRun.invuln > 0 || trafficRun.over) return;
+    trafficRun.shake = 1;
+    trafficRun.spin = 0.8;
+    trafficRun.invuln = 1.5;
+    player.speed *= 0.35;
+    trafficRun.combo = 1;
+    trafficRun.comboTimer = 0;
+
+    if (trafficRun.mode === 'timetrial') {
+      trafficRun.timeLeft = Math.max(0, trafficRun.timeLeft - TR.CRASH_TIME_PENALTY);
+      if (trafficRun.timeLeft <= 0) endTrafficRun();
+    } else {
+      endTrafficRun();
+    }
+  }
+
+  function updateTrafficRun(dt) {
+    if (trafficRun.over) return;
+
+    let effectiveDt = dt;
+    if (trafficRun.slowmo > 0) {
+      trafficRun.slowmo -= dt;
+      effectiveDt = dt * 0.25;
+      if (trafficRun.slowmo <= 0) return;
+    }
+
+    trafficRun.time += effectiveDt;
+    trafficRun.shake = Math.max(0, trafficRun.shake - effectiveDt * 3);
+    trafficRun.spin = Math.max(0, trafficRun.spin - effectiveDt * 2);
+    trafficRun.invuln = Math.max(0, trafficRun.invuln - effectiveDt);
+    if (trafficRun.comboTimer > 0) trafficRun.comboTimer = Math.max(0, trafficRun.comboTimer - effectiveDt);
+
+    ensureRoad();
+    trPalette();
+
+    const input = getInput();
+    const playerSegment = findSegment(player.z);
+    const speedPercent = player.speed / CONFIG.MAX_SPEED;
+
+    if (!settings.manual) {
+      while (player.gear < 6 && player.speed > GEAR_TOPS[player.gear - 1] * 0.96) player.gear++;
+      while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
+    }
+
+    if (input.up) {
+      const g = player.gear;
+      const mult = 1.8 - 0.25 * (g - 1);
+      const limiter = 1 - Math.pow(player.speed / GEAR_TOPS[g - 1], 4);
+      const lug = player.speed < gearLow(g) ? 0.5 : 1;
+      player.speed += CONFIG.ACCEL * mult * lug * Math.max(limiter, -0.4) * effectiveDt;
+    } else if (input.down) {
+      player.speed += CONFIG.BRAKE_DECEL * effectiveDt;
+      if (speedPercent > 0.5) crashTrafficRun(true);
+    } else {
+      player.speed += CONFIG.FREE_DECEL * effectiveDt;
+    }
+    const handbrake = input.brake && player.speed > 1500;
+    if (handbrake) player.speed += -5000 * effectiveDt;
+    if (Math.abs(player.x) > 1.0 && player.speed > CONFIG.OFFROAD_MAX_SPEED) {
+      player.speed += CONFIG.OFFROAD_DECEL * effectiveDt;
+    }
+    player.speed = Math.max(0, Math.min(player.speed, CONFIG.MAX_SPEED));
+
+    let steer = 0;
+    if (input.left) steer -= 1;
+    if (input.right) steer += 1;
+    player.steerVisual += (steer - player.steerVisual) * Math.min(1, effectiveDt * 10);
+    if (trafficRun.spin > 0) player.steerVisual = Math.sin(trafficRun.spin * 12) * 3;
+
+    const dx = effectiveDt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
+    player.x += steer * dx;
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1));
+    player.x = Math.max(-2.2, Math.min(2.2, player.x));
+
+    const step = player.speed * effectiveDt;
+    player.z += step;
+    trafficRun.distance += step;
+    player.rpm = gearRpm(player.gear, player.speed);
+    player.skyOffset += playerSegment.curve * speedPercent * effectiveDt * 0.5;
+
+    const oncomingLane = trafficRun.mode === 'twoway' && player.x < 0;
+    const scoreMult = oncomingLane ? 2 : 1;
+    trafficRun.score += Math.floor(speedPercent * 100 * trafficRun.combo * scoreMult * effectiveDt);
+
+    if (trafficRun.mode === 'timetrial') {
+      trafficRun.timeLeft -= effectiveDt;
+      if (trafficRun.distance >= trafficRun.nextCheckpoint) {
+        trafficRun.timeLeft += TR.CHECKPOINT_TIME;
+        trafficRun.checkpoints++;
+        trafficRun.nextCheckpoint += TR.CHECKPOINT_DIST;
+        toast('CHECKPOINT +' + TR.CHECKPOINT_TIME + 's');
+      }
+      if (trafficRun.timeLeft <= 0) {
+        endTrafficRun();
+        return;
+      }
+    }
+
+    const targetTraffic = Math.min(TR.BASE_TRAFFIC + Math.floor(trafficRun.time / 12), TR.MAX_TRAFFIC);
+    for (let n = 0; aiCars.length < targetTraffic && n < 2; n++) {
+      if (!spawnTrafficCar(false)) break;
+    }
+
+    for (let i = aiCars.length - 1; i >= 0; i--) {
+      const car = aiCars[i];
+      car.z += car.speed * effectiveDt;
+      car.x += (car.targetX - car.x) * Math.min(1, effectiveDt * 1.2);
+
+      if (Math.random() < effectiveDt * 0.15 && !car.finished) {
+        const twoway = trafficRun.mode === 'twoway';
+        const half = trafficRun.lanes / 2;
+        const laneIdx = twoway
+          ? (car.speed < 0 ? Math.floor(Math.random() * half) : half + Math.floor(Math.random() * half))
+          : Math.floor(Math.random() * trafficRun.lanes);
+        car.targetX = trLaneX(laneIdx);
+      }
+
+      if (car.z > player.z + TR.DESPAWN_AHEAD || car.z < player.z - TR.DESPAWN_BEHIND) {
+        aiCars.splice(i, 1);
+        continue;
+      }
+
+      // Hitbox is measured where your car is drawn, and is slightly smaller than the sprites.
+      const dz = car.z - (player.z + CONFIG.HIT_Z);
+      const lateralGap = Math.abs(car.x - player.x);
+      const hitW = CONFIG.HIT_HALF_WIDTH + (car.type === 'truck' ? 0.02 : car.type === 'van' ? 0.01 : 0);
+      const crossed = car.prevDz !== undefined && car.prevDz * dz < 0 && Math.abs(car.prevDz) < 3000;
+      if ((Math.abs(dz) < CONFIG.HIT_HALF_DEPTH || crossed) && lateralGap < hitW) {
+        crashTrafficRun(false);
+        car.prevDz = dz;
+        continue;
+      }
+
+      if (!car.passed && car.speed > 0 && dz < 0 && car.prevDz !== undefined && lateralGap < 0.55) {
+        car.passed = true;
+        trafficRun.closePasses++;
+        trafficRun.combo = Math.min(10, trafficRun.combo + 1);
+        trafficRun.comboTimer = 2;
+        trafficRun.score += Math.floor(500 * trafficRun.combo * scoreMult);
+      }
+      car.prevDz = dz;
+    }
+
+  }
+
+  function drawTrafficHUD() {
+    const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${kmh}`, CONFIG.WIDTH - 85, CONFIG.HEIGHT - 46);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('KM/H', CONFIG.WIDTH - 78, CONFIG.HEIGHT - 46);
+    drawGearAndTach();
+
+    const km = trafficRun.distance / FD.U_PER_KM;
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(30, 25, 280, 110);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeRect(30, 25, 280, 110);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`SCORE ${Math.floor(trafficRun.score).toLocaleString()}`, 46, 62);
+    ctx.fillStyle = trafficRun.combo > 1 ? '#ffd166' : '#adb5bd';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(`COMBO x${trafficRun.combo}`, 46, 94);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText(`DIST ${km.toFixed(1)} KM  |  PASSES ${trafficRun.closePasses}`, 46, 122);
+
+    if (trafficRun.mode === 'timetrial') {
+      const timeLeft = Math.max(0, Math.ceil(trafficRun.timeLeft));
+      ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+      ctx.fillRect(CONFIG.WIDTH - 270, 25, 240, 74);
+      ctx.strokeStyle = '#3a86ff';
+      ctx.strokeRect(CONFIG.WIDTH - 270, 25, 240, 74);
+      ctx.fillStyle = timeLeft < 10 ? '#ef233c' : '#ffffff';
+      ctx.font = 'bold 28px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`TIME ${timeLeft}s`, CONFIG.WIDTH - 46, 62);
+      ctx.fillStyle = '#adb5bd';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(`BEST ${Math.floor(trafficRun.best).toLocaleString()}`, CONFIG.WIDTH - 46, 90);
+    } else {
+      ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+      ctx.fillRect(CONFIG.WIDTH - 270, 25, 240, 50);
+      ctx.strokeStyle = '#3a86ff';
+      ctx.strokeRect(CONFIG.WIDTH - 270, 25, 240, 50);
+      ctx.fillStyle = '#adb5bd';
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`BEST ${Math.floor(trafficRun.best).toLocaleString()}`, CONFIG.WIDTH - 46, 62);
+    }
+
+    const tod = trafficRun.night > 0.7 ? 'NIGHT' : trafficRun.night > 0.15 ? 'SUNSET' : 'DAY';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${ZONES[trafficRun.zoneIdx].name}  |  ${tod}  |  ${trafficModes[trafficRun.modeIndex]}`, 30, CONFIG.HEIGHT - 20);
   }
 
   function drawFreeHUD() {
@@ -1908,13 +2582,16 @@
   let currentScreen = null;
 
   function showScreen(name) {
+    const focused = document.activeElement;
+    if (focused && focused.closest && focused.closest('.screen')) focused.blur();
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     currentScreen = name;
     if (name) {
       const el = $(name);
       el.classList.add('active');
       const first = el.querySelector('button');
-      if (first) setTimeout(() => first.focus(), 380);
+      // Only focus if this screen is still the one on show when the timer fires.
+      if (first) setTimeout(() => { if (currentScreen === name && el.classList.contains('active')) first.focus(); }, 380);
     }
   }
 
@@ -1930,7 +2607,7 @@
   const WHEEL_ITEMS = [
     { n: 'ARCADE MODE',    d: 'Pick a zone and a circuit, then race three laps against six rivals.', ok: 1, p: 'road', c: ['#7ec8e3','#2e8b57','#585858'] },
     { n: 'FREE DRIVE',     d: 'An endless road that changes zone as you go, with a full day and night cycle.', ok: 1, p: 'road', c: ['#f4a259','#c98b4a','#5b5550'] },
-    { n: 'TRAFFIC RUN',    d: 'Weave through highway traffic. Close passes build your combo multiplier.', ok: 0, p: 'road', c: ['#3d5a80','#27384a','#3a3f47'] },
+    { n: 'TRAFFIC RUN',    d: 'Weave through highway traffic. Close passes build your combo multiplier.', ok: 1, p: 'road', c: ['#3d5a80','#27384a','#3a3f47'] },
     { n: 'CAREER MODE',    d: 'Work through events across five zones to unlock new regions and prize cars.', ok: 0, p: 'road', c: ['#9ad1d4','#3e7c59','#555'] },
     { n: 'LICENSE TESTS',  d: 'Short driving tests. Earn bronze, silver and gold medals.', ok: 0, p: 'road', c: ['#cdb4db','#6a994e','#555'] },
     { n: 'DEALERSHIP',     d: 'Browse cars from three manufacturers and buy your next ride.', ok: 0, p: 'car', c: [] },
@@ -1955,7 +2632,6 @@
   let wheelHits = [];
   let wheelDrag = null;
   let wheelWheelAt = 0;
-  let wheelLaunching = false;
 
   const WHEEL_FONT = '"Segoe UI","Helvetica Neue",Arial,sans-serif';
   const WHEEL_N = WHEEL_ITEMS.length;
@@ -1968,6 +2644,54 @@
   const WHEEL_PW = 840;
   const WHEEL_PH = 592;
   const WHEEL_BACK = { x: 40, y: 36, w: 160, h: 46 };
+
+  const WHEEL_THEMES = {
+    light: {
+      bgA: '#f3f5f9', bgB: '#d9e0ea',
+      stripe: 'rgba(47,111,237,.06)',
+      wheelA: '#eef1f6', wheelB: '#dde3ec',
+      wheelStroke: '#c7d0dc',
+      tick: '120,134,155',
+      labelSel: '#16202e', label: '#6b7686',
+      tileSel: '#2f6fed', tile: '#ffffff',
+      tileStrokeSel: '#1f56c4', tileStroke: '#c3cad5',
+      iconSel: '#ffffff', icon: '#2f6fed', iconLocked: '#9aa5b5',
+      lockSel: '#ffffff', lock: '#8a95a6',
+      panel: '#ffffff',
+      panelTitle: '#16202e', panelDesc: '#5b6676',
+      panelBorder: '#cfd6e0',
+      page: '#8a95a6', hint: '#6b7686',
+      lockOverlay: 'rgba(236,239,244,.82)', lockColor: '#7a8699', coming: '#4a5568',
+      carA: '#eef1f6', carB: '#cfd6e0', carTrack: '#aab4c3',
+      optBg: '#f4f6fa', optLabel: '#4a5568', optPill: '#e1e6ee', optText: '#6b7686'
+    },
+    dark: {
+      bgA: '#0c1118', bgB: '#161e29',
+      stripe: 'rgba(91,157,255,.055)',
+      wheelA: '#1d2634', wheelB: '#141a24',
+      wheelStroke: '#2b3646',
+      tick: '150,165,190',
+      labelSel: '#eaf1ff', label: '#8794a8',
+      tileSel: '#2f6fed', tile: '#1e2734',
+      tileStrokeSel: '#4f86f7', tileStroke: '#364354',
+      iconSel: '#ffffff', icon: '#5b9dff', iconLocked: '#66748a',
+      lockSel: '#ffffff', lock: '#7d8ba0',
+      panel: '#121821',
+      panelTitle: '#eef3fb', panelDesc: '#9aa8bd',
+      panelBorder: '#2b3646',
+      page: '#6d7a8d', hint: '#8794a8',
+      lockOverlay: 'rgba(14,19,26,.82)', lockColor: '#8b97a8', coming: '#c3ccda',
+      carA: '#1c2532', carB: '#131a24', carTrack: '#3a4759',
+      optBg: '#18212c', optLabel: '#b9c6d8', optPill: '#2a3444', optText: '#8b98ab'
+    }
+  };
+  let wheelColors = WHEEL_THEMES.light;
+
+  function applyTheme() {
+    document.documentElement.classList.toggle('dark', !!settings.dark);
+    wheelColors = settings.dark ? WHEEL_THEMES.dark : WHEEL_THEMES.light;
+    try { localStorage.setItem('gc-dark-mode', settings.dark ? '1' : '0'); } catch (e) {}
+  }
 
   function wheelClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function wheelEase(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -2100,10 +2824,11 @@
     ctx.fillStyle = '#ff6b6b'; ctx.fillRect(cx2 - 52 * s, cy2 - 14 * s, 22 * s, 8 * s); ctx.fillRect(cx2 + 30 * s, cy2 - 14 * s, 22 * s, 8 * s);
   }
   function wheelSceneCar(x, y, w, h) {
-    const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#eef1f6'); g.addColorStop(1, '#cfd6e0'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const C = wheelColors;
+    const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, C.carA); g.addColorStop(1, C.carB); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
     const cx = x + w / 2, cy = y + h * .58, s = Math.min(w / 520, h / 330);
     ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(cx, cy + 78 * s, 230 * s, 26 * s, 0, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#aab4c3'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, cy + 78 * s, 260 * s, 32 * s, 0, 0, 7); ctx.stroke();
+    ctx.strokeStyle = C.carTrack; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, cy + 78 * s, 260 * s, 32 * s, 0, 0, 7); ctx.stroke();
     ctx.save(); ctx.translate(cx, cy); ctx.scale(s * Math.max(.18, Math.abs(Math.cos(wheel.time * .8))), s);
     ctx.fillStyle = '#2f6fed'; ctx.beginPath(); ctx.moveTo(-200, 40); ctx.lineTo(-190, -5); ctx.lineTo(-110, -20); ctx.lineTo(-60, -70); ctx.lineTo(70, -70); ctx.lineTo(130, -18); ctx.lineTo(200, -5); ctx.lineTo(205, 40); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#dbe7ff'; ctx.beginPath(); ctx.moveTo(-100, -18); ctx.lineTo(-58, -60); ctx.lineTo(60, -60); ctx.lineTo(108, -18); ctx.closePath(); ctx.fill();
@@ -2112,55 +2837,58 @@
     ctx.restore();
   }
   function wheelSceneOpt(x, y, w, h) {
-    ctx.fillStyle = '#f4f6fa'; ctx.fillRect(x, y, w, h);
+    const C = wheelColors;
+    ctx.fillStyle = C.optBg; ctx.fillRect(x, y, w, h);
     const rows = [['DIFFICULTY', ['EASY', 'NORMAL', 'HARD']], ['TRACTION ASSIST', ['OFF', 'LOW', 'HIGH']], ['TRANSMISSION', ['AUTO', 'MANUAL']]];
     const s = w / 760;
     rows.forEach((r, i) => {
       const yy = y + h * .18 + i * h * .28, act = Math.floor(wheel.time * .7 + i) % r[1].length;
-      ctx.fillStyle = '#4a5568'; ctx.font = '600 ' + (17 * s) + 'px ' + WHEEL_FONT; ctx.textAlign = 'left'; wheelLS(2); ctx.fillText(r[0], x + 30 * s, yy);
-      r[1].forEach((o, k) => { const bx = x + 30 * s + k * 150 * s, by = yy + 14 * s; ctx.fillStyle = k === act ? '#2f6fed' : '#e1e6ee'; wheelRR(bx, by, 136 * s, 40 * s, 20 * s); ctx.fill(); ctx.fillStyle = k === act ? '#fff' : '#6b7686'; ctx.textAlign = 'center'; ctx.font = '600 ' + (14 * s) + 'px ' + WHEEL_FONT; ctx.fillText(o, bx + 68 * s, by + 26 * s); });
+      ctx.fillStyle = C.optLabel; ctx.font = '600 ' + (17 * s) + 'px ' + WHEEL_FONT; ctx.textAlign = 'left'; wheelLS(2); ctx.fillText(r[0], x + 30 * s, yy);
+      r[1].forEach((o, k) => { const bx = x + 30 * s + k * 150 * s, by = yy + 14 * s; ctx.fillStyle = k === act ? '#2f6fed' : C.optPill; wheelRR(bx, by, 136 * s, 40 * s, 20 * s); ctx.fill(); ctx.fillStyle = k === act ? '#fff' : C.optText; ctx.textAlign = 'center'; ctx.font = '600 ' + (14 * s) + 'px ' + WHEEL_FONT; ctx.fillText(o, bx + 68 * s, by + 26 * s); });
     }); wheelLS(0);
   }
 
   function wheelPreviewBody(idx, x, y, w, h, a, ox) {
+    const C = wheelColors;
     const it = WHEEL_ITEMS[idx], s = w / WHEEL_PW;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(ox, 0);
-    ctx.fillStyle = '#16202e'; ctx.textAlign = 'left'; ctx.font = '700 ' + (40 * s) + 'px ' + WHEEL_FONT; wheelLS(5 * s);
+    ctx.fillStyle = C.panelTitle; ctx.textAlign = 'left'; ctx.font = '700 ' + (40 * s) + 'px ' + WHEEL_FONT; wheelLS(5 * s);
     ctx.fillText(it.n, x + 44 * s, y + 86 * s); wheelLS(0);
-    ctx.fillStyle = '#5b6676'; ctx.font = '400 ' + (19 * s) + 'px ' + WHEEL_FONT; wheelWrap(it.d, x + 44 * s, y + 128 * s, w - 88 * s, 28 * s);
+    ctx.fillStyle = C.panelDesc; ctx.font = '400 ' + (19 * s) + 'px ' + WHEEL_FONT; wheelWrap(it.d, x + 44 * s, y + 128 * s, w - 88 * s, 28 * s);
     const sx = x + 44 * s, sy = y + 176 * s, sw = w - 88 * s, sh = h - 236 * s;
     ctx.save(); wheelRR(sx, sy, sw, sh, 14 * s); ctx.clip();
     if (it.p === 'road') wheelSceneRoad(sx, sy, sw, sh, it.c); else if (it.p === 'car') wheelSceneCar(sx, sy, sw, sh); else wheelSceneOpt(sx, sy, sw, sh);
     if (!it.ok) {
-      ctx.fillStyle = 'rgba(236,239,244,.82)'; ctx.fillRect(sx, sy, sw, sh);
+      ctx.fillStyle = C.lockOverlay; ctx.fillRect(sx, sy, sw, sh);
       const shake = idx === wheel.target && wheel.shakeT > 0 ? Math.sin(wheel.shakeT * 60) * 8 * wheel.shakeT * 2 : 0;
-      wheelLock(sx + sw / 2 + shake, sy + sh / 2 - 22 * s, 1.6 * s, '#7a8699');
-      ctx.fillStyle = '#4a5568'; ctx.textAlign = 'center'; ctx.font = '700 ' + (24 * s) + 'px ' + WHEEL_FONT; wheelLS(6 * s); ctx.fillText('COMING SOON', sx + sw / 2 + shake, sy + sh / 2 + 50 * s); wheelLS(0);
+      wheelLock(sx + sw / 2 + shake, sy + sh / 2 - 22 * s, 1.6 * s, C.lockColor);
+      ctx.fillStyle = C.coming; ctx.textAlign = 'center'; ctx.font = '700 ' + (24 * s) + 'px ' + WHEEL_FONT; wheelLS(6 * s); ctx.fillText('COMING SOON', sx + sw / 2 + shake, sy + sh / 2 + 50 * s); wheelLS(0);
     }
     ctx.restore();
-    ctx.strokeStyle = '#cfd6e0'; ctx.lineWidth = 2; wheelRR(sx, sy, sw, sh, 14 * s); ctx.stroke();
+    ctx.strokeStyle = C.panelBorder; ctx.lineWidth = 2; wheelRR(sx, sy, sw, sh, 14 * s); ctx.stroke();
     ctx.restore();
   }
 
   function wheelDraw() {
+    const C = wheelColors;
     const u = wheelEase(wheelClamp((wheel.tl - .12) / .88, 0, 1));
     const off = -u * 780;
     const W = CONFIG.WIDTH, H = CONFIG.HEIGHT;
 
-    const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#f3f5f9'); bg.addColorStop(1, '#d9e0ea'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.strokeStyle = 'rgba(47,111,237,.06)'; ctx.lineWidth = 36;
+    const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, C.bgA); bg.addColorStop(1, C.bgB); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.strokeStyle = C.stripe; ctx.lineWidth = 36;
     for (let i = -4; i < 14; i++) { const xx = i * 140 + (wheel.time * 20) % 140; ctx.beginPath(); ctx.moveTo(xx, 0); ctx.lineTo(xx - 300, H); ctx.stroke(); } ctx.restore();
 
     ctx.save(); ctx.translate(off, 0);
     const wg = ctx.createRadialGradient(WHEEL_CX + WHEEL_R * .6, WHEEL_CY, WHEEL_R * .2, WHEEL_CX, WHEEL_CY, WHEEL_R);
-    wg.addColorStop(0, '#eef1f6'); wg.addColorStop(1, '#dde3ec');
+    wg.addColorStop(0, C.wheelA); wg.addColorStop(1, C.wheelB);
     ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(WHEEL_CX, WHEEL_CY, WHEEL_R, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#c7d0dc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(WHEEL_CX, WHEEL_CY, WHEEL_R, 0, 7); ctx.stroke();
+    ctx.strokeStyle = C.wheelStroke; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(WHEEL_CX, WHEEL_CY, WHEEL_R, 0, 7); ctx.stroke();
     ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(WHEEL_CX, WHEEL_CY, WHEEL_R - 120, 0, 7); ctx.stroke();
     for (let k = 0; k < 72; k++) {
       const a = k * 5 * Math.PI / 180 - wheel.sel * WHEEL_STEP, ad = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
       if (ad > 1.1) continue;
-      ctx.strokeStyle = 'rgba(120,134,155,' + (.5 * (1 - ad / 1.1)) + ')';
+      ctx.strokeStyle = 'rgba(' + C.tick + ',' + (.5 * (1 - ad / 1.1)) + ')';
       ctx.lineWidth = k % 2 ? 1.5 : 3;
       ctx.beginPath(); ctx.moveTo(WHEEL_CX + Math.cos(a) * (WHEEL_R - 4), WHEEL_CY + Math.sin(a) * (WHEEL_R - 4));
       ctx.lineTo(WHEEL_CX + Math.cos(a) * (WHEEL_R - (k % 2 ? 12 : 22)), WHEEL_CY + Math.sin(a) * (WHEEL_R - (k % 2 ? 12 : 22))); ctx.stroke();
@@ -2174,25 +2902,25 @@
       const sc = (1 + .25 * near) * pulse, r = WHEEL_R + 34 * near, tx = WHEEL_CX + Math.cos(ang) * r, ty = WHEEL_CY + Math.sin(ang) * r, sz = 108 * sc;
       ctx.globalAlpha = al;
       const isSel = i === wheel.target, it = WHEEL_ITEMS[i];
-      ctx.textAlign = 'right'; ctx.fillStyle = isSel ? '#16202e' : '#6b7686'; ctx.font = (isSel ? '700 ' : '600 ') + (isSel ? 22 : 17) + 'px ' + WHEEL_FONT; wheelLS(3);
+      ctx.textAlign = 'right'; ctx.fillStyle = isSel ? C.labelSel : C.label; ctx.font = (isSel ? '700 ' : '600 ') + (isSel ? 22 : 17) + 'px ' + WHEEL_FONT; wheelLS(3);
       ctx.fillText(it.n, tx - sz / 2 - 18, ty + 7); wheelLS(0);
       ctx.save(); ctx.shadowColor = 'rgba(30,50,90,.22)'; ctx.shadowBlur = isSel ? 24 : 10; ctx.shadowOffsetY = 6;
-      ctx.fillStyle = isSel ? '#2f6fed' : '#fff'; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .24); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = isSel ? '#1f56c4' : '#c3cad5'; ctx.lineWidth = 2; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .24); ctx.stroke();
-      wheelIcon(i, tx, ty, sc * (it.ok ? 1 : .85), isSel ? '#fff' : (it.ok ? '#2f6fed' : '#9aa5b5'));
-      if (!it.ok) wheelLock(tx + sz / 2 - 16, ty + sz / 2 - 16, .5, isSel ? '#fff' : '#8a95a6');
+      ctx.fillStyle = isSel ? C.tileSel : C.tile; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .24); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = isSel ? C.tileStrokeSel : C.tileStroke; ctx.lineWidth = 2; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .24); ctx.stroke();
+      wheelIcon(i, tx, ty, sc * (it.ok ? 1 : .85), isSel ? C.iconSel : (it.ok ? C.icon : C.iconLocked));
+      if (!it.ok) wheelLock(tx + sz / 2 - 16, ty + sz / 2 - 16, .5, isSel ? C.lockSel : C.lock);
       ctx.globalAlpha = 1;
       if (al > .3) wheelHits.push({ i: i, x: tx - sz / 2 + off, y: ty - sz / 2, w: sz, h: sz });
     }
     ctx.restore();
 
     const x = wheelLerp(WHEEL_PX, 0, u), y = wheelLerp(WHEEL_PY, 0, u), w = wheelLerp(WHEEL_PW, W, u), h = wheelLerp(WHEEL_PH, H, u), rad = wheelLerp(28, 0, u);
-    ctx.save(); ctx.shadowColor = 'rgba(30,50,90,.25)'; ctx.shadowBlur = 36 * (1 - u); ctx.shadowOffsetY = 10 * (1 - u); ctx.fillStyle = '#fff'; wheelRR(x, y, w, h, rad); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.shadowColor = 'rgba(30,50,90,.25)'; ctx.shadowBlur = 36 * (1 - u); ctx.shadowOffsetY = 10 * (1 - u); ctx.fillStyle = C.panel; wheelRR(x, y, w, h, rad); ctx.fill(); ctx.restore();
     ctx.save(); wheelRR(x, y, w, h, rad); ctx.clip();
     const e = wheelEase(wheel.pvT);
     if (wheel.pvT < 1) wheelPreviewBody(wheel.prevIdx, x, y, w, h, 1 - e, -(wheel.target > wheel.prevIdx ? 1 : -1) * e * 70 * (w / WHEEL_PW));
     wheelPreviewBody(wheel.target, x, y, w, h, wheel.pvT < 1 ? e : 1, (wheel.target > wheel.prevIdx ? 1 : -1) * (1 - e) * 70 * (w / WHEEL_PW) * (wheel.pvT < 1 ? 1 : 0));
-    ctx.fillStyle = '#8a95a6'; ctx.textAlign = 'right'; ctx.font = '600 ' + (15 * (w / WHEEL_PW)) + 'px ' + WHEEL_FONT; wheelLS(2); ctx.fillText((wheel.target + 1) + ' / ' + WHEEL_N, x + w - 30 * (w / WHEEL_PW), y + 44 * (w / WHEEL_PW)); wheelLS(0);
+    ctx.fillStyle = C.page; ctx.textAlign = 'right'; ctx.font = '600 ' + (15 * (w / WHEEL_PW)) + 'px ' + WHEEL_FONT; wheelLS(2); ctx.fillText((wheel.target + 1) + ' / ' + WHEEL_N, x + w - 30 * (w / WHEEL_PW), y + 44 * (w / WHEEL_PW)); wheelLS(0);
     if (wheel.tl > .8) {
       const a = wheelClamp((wheel.tl - .8) / .2, 0, 1); ctx.globalAlpha = a;
       const mg = ctx.createLinearGradient(0, 0, W, H); mg.addColorStop(0, '#16202e'); mg.addColorStop(1, '#243a5c'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
@@ -2201,7 +2929,7 @@
     ctx.restore();
 
     if (wheel.tl < .05) {
-      ctx.fillStyle = '#6b7686'; ctx.font = '500 15px ' + WHEEL_FONT; ctx.textAlign = 'center';
+      ctx.fillStyle = C.hint; ctx.font = '500 15px ' + WHEEL_FONT; ctx.textAlign = 'center';
       ctx.fillText('Up / Down, mouse wheel or drag to spin the wheel.   Enter or click to open.   Esc to go back.', W / 2 + 110, H - 22);
     }
   }
@@ -2221,16 +2949,14 @@
     wheel.state = 'closing'; wheel.dir = -1;
   }
   function wheelLaunchMode() {
-    if (wheelLaunching) return;
-    wheelLaunching = true;
     wheel.active = false;
     wheel.dir = 0;
     wheel.tl = 0;
     const it = WHEEL_ITEMS[wheel.target];
     if (it.n === 'ARCADE MODE') showScreen('scr-arcade');
     else if (it.n === 'FREE DRIVE') showScreen('scr-freeroam');
+    else if (it.n === 'TRAFFIC RUN') showScreen('scr-traffic');
     else if (it.n === 'OPTIONS') showScreen('scr-options');
-    setTimeout(() => { wheelLaunching = false; }, 500);
   }
   function wheelTick(dt) {
     wheel.sel += (wheel.target - wheel.sel) * Math.min(1, dt * 10);
@@ -2307,7 +3033,8 @@
   });
 
   function closeToWheel() {
-    if (wheelLaunching) return;
+    // Already on the wheel with nothing to close: don't restart the animation.
+    if (wheel.active && !currentScreen && (wheel.state === 'menu' || wheel.state === 'closing')) return;
     showScreen(null);
     wheel.active = true;
     wheel.state = 'closing';
@@ -2346,6 +3073,7 @@
     row.append(lab, sel);
     parent.appendChild(row);
     refresh();
+    return { refresh };
   }
 
   // Arcade setup state
@@ -2353,7 +3081,8 @@
     zone: TRACKS[settings.track].zone,
     track: settings.track,
     difficulty: settings.difficulty,
-    traction: settings.traction
+    traction: settings.traction,
+    grid: settings.gridPos
   };
 
   const zoneNames = ZONES.map((z) => z.name);
@@ -2384,11 +3113,39 @@
   makeRow(arcadeRows, 'DIFFICULTY', () => arcade.difficulty, (v) => { arcade.difficulty = v; }, DIFFICULTY.map((d) => d.name));
   makeRow(arcadeRows, 'TRACTION ASSIST', () => arcade.traction, (v) => { arcade.traction = v; }, TRACTION.map((t) => t.name));
 
+  // Starting grid picker (dot layout in % of the card, front of the grid at the top)
+  const GRID_DOTS = [[27, 15], [50, 26], [75, 37], [50, 54], [27, 64], [50, 77], [75, 82]];
+  const gridCard = $('gridCard');
+  const gridDotEls = [];
+  let gridRow = null;
+  function refreshGrid() {
+    gridDotEls.forEach((b, i) => b.classList.toggle('sel', i === arcade.grid));
+    $('gridPosLabel').textContent = `P${arcade.grid + 1} / ${gridDotEls.length}`;
+  }
+  for (let slot = 0; slot <= CONFIG.AI_COUNT; slot++) {
+    const b = document.createElement('button');
+    const pos = GRID_DOTS[slot] || [50, 50];
+    b.className = 'grid-dot';
+    b.textContent = String(slot + 1);
+    b.style.left = pos[0] + '%';
+    b.style.top = pos[1] + '%';
+    b.setAttribute('aria-label', 'Start from position ' + (slot + 1));
+    b.addEventListener('click', () => { arcade.grid = slot; refreshGrid(); if (gridRow) gridRow.refresh(); });
+    gridCard.appendChild(b);
+    gridDotEls.push(b);
+  }
+  gridRow = makeRow(arcadeRows, 'START POSITION', () => arcade.grid,
+    (v) => { arcade.grid = v; refreshGrid(); },
+    gridDotEls.map((_, i) => 'P' + (i + 1)));
+  refreshGrid();
+
   $('btnStartRace').addEventListener('click', startArcadeRace);
 
   function startArcadeRace() {
     settings.difficulty = arcade.difficulty;
     settings.traction = arcade.traction;
+    settings.gridPos = arcade.grid;
+    try { localStorage.setItem('gc-grid-pos', String(arcade.grid)); } catch (e) {}
     loadTrack(arcade.track);
     showScreen(null);
     restartRace();
@@ -2401,6 +3158,8 @@
   makeRow(optionRows, 'DIFFICULTY', () => settings.difficulty, (v) => { settings.difficulty = v; }, DIFFICULTY.map((d) => d.name));
   makeRow(optionRows, 'TRACTION ASSIST', () => settings.traction, (v) => { settings.traction = v; }, TRACTION.map((t) => t.name));
   makeRow(optionRows, 'TRANSMISSION', () => settings.manual ? 1 : 0, (v) => { settings.manual = v === 1; }, ['AUTOMATIC', 'MANUAL']);
+  makeRow(optionRows, 'DARK MODE', () => settings.dark ? 1 : 0, (v) => { settings.dark = v === 1; applyTheme(); }, ['OFF', 'ON']);
+  applyTheme();
 
   // ---- Free drive setup + pause ----
   makeRow($('freeRows'), 'TRAFFIC', () => fdRow.value, (v) => { fdRow.value = v; }, ['OFF', 'ON']);
@@ -2413,6 +3172,30 @@
   });
   $('btnFreePhoto').addEventListener('click', () => toast('PHOTO MODE - COMING SOON'));
   $('btnFreeExit').addEventListener('click', exitFreeDrive);
+
+  // ---- Traffic Run setup ----
+  const trafficModes = ['ENDLESS', 'TIME TRIAL', 'TWO-WAY'];
+  const trafficModeNames = {
+    'endless': 'Endless (one crash ends the run)',
+    'timetrial': 'Time Trial (60s, gain time at checkpoints)',
+    'twoway': 'Two-Way (oncoming traffic, 2x points in oncoming lane)'
+  };
+  makeRow($('trafficRows'), 'MODE', () => trafficRun.modeIndex, (v) => { trafficRun.modeIndex = v; trafficRun.mode = trafficModes[v].toLowerCase().replace(/[^a-z]/g, ''); refreshTrafficDesc(); }, trafficModes);
+  $('btnStartTraffic').addEventListener('click', startTrafficRun);
+  $('btnTrRetry').addEventListener('click', () => startTrafficRun());
+  $('btnTrMenu').addEventListener('click', exitTrafficRun);
+
+  function refreshTrafficDesc() {
+    const d = $('trafficDesc');
+    const modeKey = trafficRun.mode;
+    d.textContent = trafficModeNames[modeKey] || '';
+    const bestKey = 'gc-traffic-best-' + modeKey;
+    try {
+      const best = Number(localStorage.getItem(bestKey)) || 0;
+      if (best > 0) d.textContent += `  |  BEST: ${best.toLocaleString()}`;
+    } catch (e) {}
+  }
+  refreshTrafficDesc();
 
   // ---- Back buttons ----
   document.querySelectorAll('[data-back]').forEach((b) => {
