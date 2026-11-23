@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GRAN CIRCUIT 4 - Prototype</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -14,6 +14,7 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    overscroll-behavior: none;
     font-family: system-ui, -apple-system, sans-serif;
   }
   canvas {
@@ -24,6 +25,11 @@
     object-fit: contain;
     background: #000;
     display: block;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* ================= GT4-STYLE UI LAYER ================= */
@@ -82,6 +88,8 @@
     background: linear-gradient(180deg, #ffffff 0%, #f3f5f9 100%);
     box-shadow: 0 30px 80px rgba(30,50,90,0.25), 0 0 0 1px rgba(120,134,155,0.15);
     padding: 40px 48px 36px;
+    max-height: calc(100vh - 16px);   /* never taller than the window: scrolls instead of clipping */
+    overflow-y: auto;
   }
   .wheel-panel-head {
     text-align: center;
@@ -199,7 +207,7 @@
     box-shadow: 0 8px 28px rgba(47,111,237,0.45);
   }
 
-  /* ---- Arcade starting-grid picker ---- */
+  /* ---- Race starting-grid picker ---- */
   .arcade-layout { display: flex; gap: 28px; align-items: flex-start; }
   .arcade-layout .wheel-rows { flex: 1; min-width: 0; }
   .grid-side { width: 168px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -265,11 +273,198 @@
   html.dark .tr-line strong { color: #eaf1ff; }
   html.dark .tr-line.best strong { color: #7db0ff; }
 
+  /* ---- Dealership ---- */
+  .dealer-layout { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 18px; }
+  .dealer-list { width: 300px; flex: none; display: flex; flex-direction: column; gap: 4px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+  .dealer-mk { font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 3px; color: #2f6fed; margin: 10px 0 4px; }
+  .dealer-car {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+    background: rgba(120,134,155,0.06); color: #16202e; cursor: pointer; text-align: left;
+    font: 700 12px "Segoe UI",Arial,sans-serif; letter-spacing: 1px; transition: background .15s, border-color .15s;
+  }
+  .dealer-car:hover { background: rgba(47,111,237,0.08); }
+  .dealer-car.sel { border-color: #2f6fed; background: rgba(47,111,237,0.12); }
+  .dealer-car .price { color: #6b7686; }
+  .dealer-car.owned .price { color: #06a96c; }
+  .dealer-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .dealer-side canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; flex: none; border-radius: 16px; background: linear-gradient(180deg, #dfe6f0 0%, #b9c4d4 100%); display: block; }
+  html.dark .dealer-side canvas { background: linear-gradient(180deg, #141b26 0%, #0a0f16 100%); }
+  .spec-rows { display: flex; flex-direction: column; gap: 8px; }
+  .spec-row { display: grid; grid-template-columns: 86px 1fr; gap: 10px; align-items: center; }
+  .spec-row label { font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #6b7686; }
+  .spec-bar { height: 10px; border-radius: 5px; background: rgba(120,134,155,0.18); overflow: hidden; }
+  .spec-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2f6fed, #5b9dff); border-radius: 5px; transition: width .3s; }
+  .dealer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dealer-wallet { font: 700 15px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #16202e; }
+  .wheel-btn:disabled { opacity: .45; cursor: default; }
+  html.dark .dealer-mk { color: #7db0ff; }
+  html.dark .dealer-car { background: rgba(255,255,255,0.045); color: #eaf1ff; }
+  html.dark .dealer-car:hover { background: rgba(91,157,255,0.1); }
+  html.dark .dealer-car.sel { border-color: #3f7bf0; background: rgba(91,157,255,0.14); }
+  html.dark .dealer-car .price { color: #8794a8; }
+  html.dark .dealer-car.owned .price { color: #2bd98a; }
+  html.dark .spec-row label { color: #93a1b5; }
+  html.dark .spec-bar { background: rgba(255,255,255,0.09); }
+  html.dark .dealer-wallet { color: #eaf1ff; }
+
+  /* ---- Garage ---- */
+  .garage-rows { display: flex; flex-direction: column; gap: 6px; max-height: min(380px, calc(100vh - 300px)); overflow-y: auto; }
+  .garage-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 14px 14px; border-radius: 14px; border: 1px solid transparent;
+    background: rgba(120,134,155,0.06);
+  }
+  .garage-row.sel { border-color: #2f6fed; background: rgba(47,111,237,0.12); }
+  .garage-row .gname { display: flex; align-items: center; gap: 10px; font: 700 13px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #16202e; }
+  .garage-row .swatch { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.4); flex: none; }
+  .garage-row button { font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #2f6fed; padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(47,111,237,0.35); }
+  .garage-row button:disabled { color: #fff; background: #2f6fed; border-color: #2f6fed; cursor: default; }
+  .garage-info { min-height: 20px; text-align: center; font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #6b7686; margin-top: 14px; }
+  html.dark .garage-row { background: rgba(255,255,255,0.045); }
+  html.dark .garage-row.sel { border-color: #3f7bf0; background: rgba(91,157,255,0.14); }
+  html.dark .garage-row .gname { color: #eaf1ff; }
+  html.dark .garage-info { color: #93a1b5; }
+
+  /* ---- Tuning shop ---- */
+  .tune-cars { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
+  .tune-car-btn {
+    padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(120,134,155,0.25);
+    background: rgba(120,134,155,0.06); color: #16202e;
+    font: 700 12px "Segoe UI",Arial,sans-serif; letter-spacing: 2px;
+  }
+  .tune-car-btn.sel { border-color: #2f6fed; background: rgba(47,111,237,0.12); color: #2f6fed; }
+  .tune-rows { display: flex; flex-direction: column; gap: 6px; }
+  .tune-row { display: grid; grid-template-columns: 1fr 90px 130px; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: rgba(120,134,155,0.06); }
+  .tune-row .tname { font: 700 12px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #16202e; }
+  .tune-row .tlv { text-align: center; font: 700 13px monospace; color: #6b7686; }
+  .tune-row .tlv b { color: #2f6fed; }
+  .tune-row button {
+    padding: 9px 0; border-radius: 10px; border: 1px solid rgba(47,111,237,0.35);
+    color: #2f6fed; font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 1px;
+  }
+  .tune-row button:disabled { opacity: .4; cursor: default; }
+  .tune-empty { text-align: center; font: 700 12px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #6b7686; padding: 30px 0; }
+  html.dark .tune-car-btn { background: rgba(255,255,255,0.045); color: #eaf1ff; }
+  html.dark .tune-car-btn.sel { border-color: #3f7bf0; background: rgba(91,157,255,0.14); color: #7db0ff; }
+  html.dark .tune-row { background: rgba(255,255,255,0.045); }
+  html.dark .tune-row .tname { color: #eaf1ff; }
+  html.dark .tune-row .tlv { color: #93a1b5; }
+  html.dark .tune-row .tlv b { color: #7db0ff; }
+
+  /* ---- Career mode ---- */
+  .career-points { text-align: center; font: 700 13px "Segoe UI",Arial,sans-serif; letter-spacing: 3px; color: #6b7686; margin: -12px 0 18px; }
+  .career-points b { color: #2f6fed; }
+  .career-zones { display: flex; flex-direction: column; gap: 10px; max-height: min(430px, calc(100vh - 330px)); overflow-y: auto; }
+  .career-zone { padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(120,134,155,0.18); background: rgba(120,134,155,0.06); }
+  .career-zone.locked { opacity: .55; }
+  .career-zone-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .career-zone-head .zname { font: 700 14px "Segoe UI",Arial,sans-serif; letter-spacing: 3px; color: #16202e; }
+  .career-zone-head .zneed { font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #6b7686; }
+  .career-zone-head .zneed.ok { color: #06a96c; }
+  .career-events { display: flex; flex-wrap: wrap; gap: 6px; }
+  .career-ev {
+    display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px;
+    border: 1px solid rgba(120,134,155,0.25); background: #fff; color: #16202e;
+    font: 700 11px "Segoe UI",Arial,sans-serif; letter-spacing: 1.5px; cursor: pointer;
+  }
+  .career-ev:hover { border-color: #2f6fed; color: #2f6fed; }
+  .career-ev:disabled { cursor: default; }
+  .career-ev .done { color: #06a96c; font-weight: 700; }
+  html.dark .career-zone { border-color: rgba(255,255,255,0.09); background: rgba(255,255,255,0.045); }
+  html.dark .career-zone-head .zname { color: #eaf1ff; }
+  html.dark .career-zone-head .zneed { color: #93a1b5; }
+  html.dark .career-zone-head .zneed.ok { color: #2bd98a; }
+  html.dark .career-ev { background: #1a2330; color: #eaf1ff; border-color: rgba(255,255,255,0.12); }
+  html.dark .career-ev:hover { border-color: #3f7bf0; color: #7db0ff; }
+
+  /* ---- License Tests ---- */
+  .lic-layout { display: flex; gap: 24px; align-items: stretch; }
+  .lic-list { width: 340px; flex: none; display: flex; flex-direction: column; gap: 6px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+  .lic-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 12px 14px; border-radius: 12px; border: 1px solid transparent;
+    background: rgba(120,134,155,0.06); color: #16202e; cursor: pointer; text-align: left;
+    font: 700 12px "Segoe UI",Arial,sans-serif; letter-spacing: 1.5px; transition: background .15s, border-color .15s;
+  }
+  .lic-item:hover { background: rgba(47,111,237,0.08); }
+  .lic-item.sel { border-color: #2f6fed; background: rgba(47,111,237,0.12); }
+  .lic-code { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(47,111,237,0.15); color: #2f6fed; font-weight: 800; font-size: 11px; margin-right: 6px; }
+  .lic-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; justify-content: space-between; }
+  .lic-card { padding: 18px 20px; border-radius: 16px; background: rgba(120,134,155,0.06); display: flex; flex-direction: column; gap: 12px; }
+  .lic-card-title { font: 700 18px "Segoe UI",Arial,sans-serif; letter-spacing: 2px; color: #16202e; }
+  .lic-card-desc { font: 500 13px "Segoe UI",Arial,sans-serif; line-height: 1.5; color: #6b7686; letter-spacing: 0.5px; }
+  .lic-targets { display: flex; flex-direction: column; gap: 6px; }
+  .lic-target-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 8px; font: 700 12px monospace; }
+  .lic-target-row.gold { background: rgba(255,209,102,0.15); color: #b8860b; }
+  .lic-target-row.silver { background: rgba(160,174,192,0.15); color: #4a5568; }
+  .lic-target-row.bronze { background: rgba(205,127,50,0.15); color: #8b4513; }
+  .lic-badge { display: inline-flex; align-items: center; justify-content: center; padding: 3px 10px; border-radius: 8px; font: 800 11px monospace; letter-spacing: 1px; }
+  .lic-badge.gold { background: linear-gradient(135deg, #ffd700, #ffb703); color: #111; box-shadow: 0 2px 8px rgba(255,183,3,0.3); }
+  .lic-badge.silver { background: linear-gradient(135deg, #f8f9fa, #ced4da); color: #212529; }
+  .lic-badge.bronze { background: linear-gradient(135deg, #e09f67, #b06d3b); color: #fff; }
+  .lic-badge.none { background: rgba(120,134,155,0.15); color: #8a95a6; }
+  .lic-over-badge { font: 900 34px "Segoe UI",Arial,sans-serif; letter-spacing: 4px; text-align: center; margin: 6px 0; }
+  .lic-over-badge.gold { color: #d99a00; }
+  .lic-over-badge.silver { color: #7b8798; }
+  .lic-over-badge.bronze { color: #b8672a; }
+  html.dark .lic-over-badge.gold { color: #ffd700; text-shadow: 0 0 24px rgba(255,215,0,0.6); }
+  html.dark .lic-over-badge.silver { color: #e2e8f0; text-shadow: 0 0 20px rgba(226,232,240,0.5); }
+  html.dark .lic-over-badge.bronze { color: #e09f67; text-shadow: 0 0 20px rgba(224,159,103,0.5); }
+  #scr-licover .wheel-btn { white-space: nowrap; }
+  .lic-over-badge.fail { color: #ef233c; text-shadow: 0 0 20px rgba(239,35,60,0.5); }
+  .lic-over-time { font: 700 40px monospace; text-align: center; color: #16202e; letter-spacing: 2px; }
+  .lic-over-reason { font: 700 13px "Segoe UI",Arial,sans-serif; text-align: center; color: #ef233c; letter-spacing: 1.5px; }
+  html.dark .lic-item { background: rgba(255,255,255,0.045); color: #eaf1ff; }
+  html.dark .lic-item:hover { background: rgba(91,157,255,0.1); }
+  html.dark .lic-item.sel { border-color: #3f7bf0; background: rgba(91,157,255,0.14); }
+  html.dark .lic-card { background: rgba(255,255,255,0.045); }
+  html.dark .lic-card-title { color: #eaf1ff; }
+  html.dark .lic-card-desc { color: #9aa8bd; }
+  html.dark .lic-target-row.gold { color: #ffd166; }
+  html.dark .lic-target-row.silver { color: #cbd5e1; }
+  html.dark .lic-target-row.bronze { color: #f4a261; }
+  html.dark .lic-over-time { color: #eaf1ff; }
+
+  /* ---- Replay / photo toolbars ---- */
+  .hud-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 86px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: rgba(9, 12, 18, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    pointer-events: auto;
+    z-index: 30;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .hud-bar.hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 8px); }
+  .hud-label { font: 800 11px "Segoe UI",Arial,sans-serif; letter-spacing: 3px; color: #7f8ea6; padding-right: 4px; white-space: nowrap; }
+  .hud-btn {
+    font: 700 11px "Segoe UI",Arial,sans-serif;
+    letter-spacing: 1.5px;
+    color: #eaf1ff;
+    padding: 8px 13px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+  }
+  .hud-btn:hover { background: rgba(58, 134, 255, 0.22); border-color: rgba(58, 134, 255, 0.55); }
+  .hud-btn.primary { background: #3a86ff; border-color: #3a86ff; color: #fff; }
+  .hud-hint { font: 600 10px monospace; letter-spacing: 1px; color: #8794a8; white-space: nowrap; }
+  @media (max-width: 780px) { .hud-hint { display: none; } }
+
   /* ---- Finish bar over race ---- */
   #finishbar {
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    display: flex;
+    display: none;   /* keyboard shortcuts cover desktop; show touch controls only on mobile */
     justify-content: center;
     gap: 16px;
     padding: 14px;
@@ -278,6 +473,95 @@
     pointer-events: auto;
   }
   #finishbar.hidden { opacity: 0; pointer-events: none; transform: translateY(20px); }
+  @media (pointer: coarse) {
+    #finishbar { display: flex; }
+  }
+
+  /* ---- On-screen touch controls ---- */
+  #touchControls {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #touchControls.hidden { display: none; }
+  .tc-btn {
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(12, 18, 28, 0.55);
+    color: #eaf1ff;
+    font: 800 clamp(11px, 2.6vmin, 16px) "Segoe UI", Arial, sans-serif;
+    letter-spacing: 1px;
+    border-radius: 50%;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    transition: background .08s, transform .08s, border-color .08s;
+  }
+  .tc-btn.on, .tc-btn:active {
+    background: rgba(58, 134, 255, 0.75);
+    border-color: #7db0ff;
+    transform: scale(0.94);
+  }
+  .tc-steer {
+    position: absolute;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 14px;
+  }
+  .tc-steer .tc-btn {
+    width: clamp(64px, 15vmin, 96px);
+    height: clamp(64px, 15vmin, 96px);
+    font-size: clamp(20px, 6vmin, 34px);
+  }
+  .tc-pedals {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .tc-pedal-row { display: flex; gap: 12px; align-items: flex-end; }
+  .tc-pedal-row .tc-btn {
+    width: clamp(70px, 16vmin, 104px);
+    height: clamp(70px, 16vmin, 104px);
+  }
+  .tc-accel { background: rgba(30, 120, 70, 0.55); }
+  .tc-accel.on, .tc-accel:active { background: rgba(40, 180, 100, 0.82); border-color: #8affc0; }
+  .tc-brake { background: rgba(140, 30, 40, 0.55); }
+  .tc-brake.on, .tc-brake:active { background: rgba(220, 50, 60, 0.82); border-color: #ff9aa2; }
+  .tc-shift { display: flex; gap: 10px; }
+  .tc-shift.hidden { display: none; }
+  .tc-shift .tc-btn {
+    width: clamp(52px, 11vmin, 72px);
+    height: clamp(52px, 11vmin, 72px);
+    border-radius: 18px;
+    font-size: clamp(18px, 4.5vmin, 26px);
+  }
+  .tc-pause {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    width: clamp(46px, 9vmin, 60px);
+    height: clamp(46px, 9vmin, 60px);
+    border-radius: 14px;
+    font-size: clamp(14px, 3vmin, 20px);
+  }
 
   /* ---- Toast (coming soon) ---- */
   #toast {
@@ -302,11 +586,11 @@
 <body>
 <canvas id="gameCanvas" width="1280" height="720"></canvas>
 <div id="ui">
-  <!-- ARCADE SETUP -->
+  <!-- RACE SETUP -->
   <div class="screen" id="scr-arcade">
     <div class="wheel-panel" style="width:min(900px,94vw)">
       <div class="wheel-panel-head">
-        <div class="wheel-panel-title">ARCADE MODE</div>
+        <div class="wheel-panel-title">RACE</div>
         <div class="wheel-panel-sub">R A C E &nbsp; S E T U P</div>
       </div>
       <div class="arcade-layout">
@@ -400,10 +684,163 @@
     </div>
   </div>
 
+  <!-- DEALERSHIP -->
+  <div class="screen" id="scr-dealer">
+    <div class="wheel-panel" style="width:min(940px,94vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title">DEALERSHIP</div>
+        <div class="wheel-panel-sub">S H O W R O O M</div>
+      </div>
+      <div class="dealer-layout">
+        <div id="dealerList" class="dealer-list"></div>
+        <div class="dealer-side">
+          <canvas id="dealerCanvas" width="560" height="280"></canvas>
+          <div id="specRows" class="spec-rows"></div>
+        </div>
+      </div>
+      <div class="dealer-foot">
+        <span class="dealer-wallet" id="dealerWallet">CREDITS: Cr. 0</span>
+        <div class="wheel-panel-actions" style="margin-top:0">
+          <button class="wheel-btn" data-back>BACK</button>
+          <button class="wheel-btn primary" id="btnBuy">BUY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GARAGE -->
+  <div class="screen" id="scr-garage">
+    <div class="wheel-panel" style="width:min(640px,92vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title">GARAGE</div>
+        <div class="wheel-panel-sub">Y O U R &nbsp; C A R S</div>
+      </div>
+      <div id="garageRows" class="garage-rows"></div>
+      <div id="garageInfo" class="garage-info"></div>
+      <div class="wheel-panel-actions">
+        <button class="wheel-btn" data-back>BACK</button>
+        <button class="wheel-btn primary" id="btnGaragePhoto">PHOTO MODE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUNING SHOP -->
+  <div class="screen" id="scr-tuning">
+    <div class="wheel-panel" style="width:min(680px,92vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title">TUNING SHOP</div>
+        <div class="wheel-panel-sub">U P G R A D E S</div>
+      </div>
+      <div id="tuneCars" class="tune-cars"></div>
+      <div id="tuneRows" class="tune-rows"></div>
+      <div class="wheel-panel-actions" style="align-items:center;gap:28px">
+        <button class="wheel-btn" data-back>BACK</button>
+        <span class="dealer-wallet" id="tuneWallet">CREDITS: Cr. 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAREER MODE -->
+  <div class="screen" id="scr-career">
+    <div class="wheel-panel" style="width:min(760px,94vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title">CAREER MODE</div>
+        <div class="wheel-panel-sub">E V E N T &nbsp; M A P</div>
+      </div>
+      <div id="careerPoints" class="career-points"></div>
+      <div id="careerZones" class="career-zones"></div>
+      <div class="wheel-panel-actions">
+        <button class="wheel-btn" data-back>BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LICENSE TESTS -->
+  <div class="screen" id="scr-license">
+    <div class="wheel-panel" style="width:min(900px,94vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title">LICENSE TESTS</div>
+        <div class="wheel-panel-sub">D R I V I N G &nbsp; T R I A L S</div>
+      </div>
+      <div class="lic-layout">
+        <div id="licTestList" class="lic-list"></div>
+        <div class="lic-side">
+          <div class="lic-card">
+            <div id="licCardTitle" class="lic-card-title"></div>
+            <div id="licCardDesc" class="lic-card-desc"></div>
+            <div id="licCardTargets" class="lic-targets"></div>
+          </div>
+          <div class="wheel-panel-actions" style="margin-top:0">
+            <button class="wheel-btn" data-back>BACK</button>
+            <button class="wheel-btn primary" id="btnStartLicense">START TEST</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LICENSE TEST RESULT -->
+  <div class="screen" id="scr-licover">
+    <div class="wheel-panel" style="width:min(640px,92vw)">
+      <div class="wheel-panel-head">
+        <div class="wheel-panel-title" id="licOverTitle">RESULT</div>
+        <div class="wheel-panel-sub" id="licOverSub">LICENSE TEST</div>
+      </div>
+      <div id="licOverBadge" class="lic-over-badge"></div>
+      <div id="licOverTime" class="lic-over-time"></div>
+      <div id="licOverReason" class="lic-over-reason"></div>
+      <div id="licOverTargets" class="lic-targets" style="margin-top:14px"></div>
+      <div class="wheel-panel-actions">
+        <button class="wheel-btn" id="btnLicMenu">MENU</button>
+        <button class="wheel-btn" id="btnLicRetry">RETRY</button>
+        <button class="wheel-btn primary" id="btnLicNext">NEXT TEST</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FINISH BAR -->
   <div id="finishbar" class="hidden">
-    <button class="act-btn" id="btnRestart">RESTART</button>
-    <button class="act-btn primary" id="btnContinue">CONTINUE</button>
+    <button class="wheel-btn" id="btnFinishReplay">REPLAY</button>
+    <button class="wheel-btn" id="btnRestart">RESTART</button>
+    <button class="wheel-btn primary" id="btnContinue">CONTINUE</button>
+  </div>
+
+  <!-- REPLAY CONTROLS -->
+  <div id="replaybar" class="hud-bar hidden">
+    <span class="hud-label">REPLAY</span>
+    <button class="hud-btn" id="btnReplayPause">PAUSE</button>
+    <button class="hud-btn" id="btnReplayCam">CAM: CHASE CAM</button>
+    <button class="hud-btn primary" id="btnReplayPhoto">PHOTO MODE</button>
+    <button class="hud-btn" id="btnReplayExit">EXIT</button>
+    <span class="hud-hint">SPACE PAUSE · C CAMERA · F PHOTO · ESC EXIT</span>
+  </div>
+
+  <!-- PHOTO MODE CONTROLS -->
+  <div id="photobar" class="hud-bar hidden">
+    <span class="hud-label" id="photoLabel">PHOTO MODE</span>
+    <button class="hud-btn primary" id="btnPhotoSave">SAVE PHOTO</button>
+    <button class="hud-btn" id="btnPhotoReset">RESET CAM</button>
+    <button class="hud-btn" id="btnPhotoExit">EXIT</button>
+    <span class="hud-hint">ARROWS / WASD MOVE · Q E ZOOM · ENTER SAVE · ESC EXIT</span>
+  </div>
+
+  <!-- ON-SCREEN TOUCH CONTROLS -->
+  <div id="touchControls" class="hidden">
+    <button id="tcPause" class="tc-btn tc-pause" aria-label="Pause">&#10074;&#10074;</button>
+    <div class="tc-steer">
+      <button id="tcLeft" class="tc-btn" aria-label="Steer left">&#9664;</button>
+      <button id="tcRight" class="tc-btn" aria-label="Steer right">&#9654;</button>
+    </div>
+    <div class="tc-pedals">
+      <div id="tcShift" class="tc-shift hidden">
+        <button id="tcShiftDown" class="tc-btn" aria-label="Shift down">&#8722;</button>
+        <button id="tcShiftUp" class="tc-btn" aria-label="Shift up">+</button>
+      </div>
+      <div class="tc-pedal-row">
+        <button id="tcBrake" class="tc-btn tc-brake" aria-label="Brake / handbrake">BRAKE</button>
+        <button id="tcAccel" class="tc-btn tc-accel" aria-label="Accelerate">GAS</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="hidden"></div>
@@ -496,11 +933,19 @@
   // =========================================================================
   // SETTINGS, PALETTES, GEARS
   // =========================================================================
-  const settings = { track: 0, difficulty: 1, traction: 1, manual: false, dark: false, gridPos: CONFIG.AI_COUNT };
+  const settings = { track: 0, difficulty: 1, traction: 1, manual: false, dark: false, gridPos: CONFIG.AI_COUNT, touch: true };
   try { settings.dark = localStorage.getItem('gc-dark-mode') === '1'; } catch (e) {}
   try {
     const gp = Number(localStorage.getItem('gc-grid-pos'));
     if (Number.isInteger(gp) && gp >= 0 && gp <= CONFIG.AI_COUNT && localStorage.getItem('gc-grid-pos') !== null) settings.gridPos = gp;
+  } catch (e) {}
+  // Touch controls auto-show on touch devices; the Options toggle overrides it.
+  try {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    settings.touch = !!(coarse || 'ontouchstart' in window || navigator.maxTouchPoints > 0);
+    const savedTouch = localStorage.getItem('gc-touch-controls');
+    if (savedTouch === '0') settings.touch = false;
+    else if (savedTouch === '1') settings.touch = true;
   } catch (e) {}
   let paused = false;
 
@@ -520,17 +965,210 @@
   };
   try { trafficRun.best = Number(localStorage.getItem('gc-traffic-best')) || 0; } catch (e) {}
 
-  // Credits: simple Cr. wallet ready for a future economy system.
-  let credits = 0;
-  try { credits = Number(localStorage.getItem('gc-credits')) || 0; } catch (e) {}
-  function saveCredits() { try { localStorage.setItem('gc-credits', String(credits)); } catch (e) {} }
+  // ---- Save system (localStorage, all access wrapped in try/catch) ----
+  const SAVE = {
+    credits: 0, owned: [], selected: null, bestLaps: {},
+    tuning: {},            // car id -> { engine, tyres, brakes, suspension, weight, turbo } levels 0..3
+    career: { pts: 0, done: [], prizeWon: [], best: {} },   // best: eventId -> points earned (3/2/1)
+    licenses: {}           // testId -> 'gold' | 'silver' | 'bronze'
+  };
+  const STARTING_CREDITS = 12000;
+  const START_CAR = { id: 'loaner', maker: 'GT', name: 'LOANER', color: '#d62828', price: 0, power: 55, weight: 55, handling: 50, grip: 50 };
+
+  function loadSave() {
+    let fresh = true;
+    try {
+      const raw = localStorage.getItem('gc-save');
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (typeof s.credits === 'number' && Number.isFinite(s.credits)) SAVE.credits = s.credits;
+        if (Array.isArray(s.owned)) SAVE.owned = s.owned.filter((id) => typeof id === 'string');
+        if (typeof s.selected === 'string') SAVE.selected = s.selected;
+        if (s.bestLaps && typeof s.bestLaps === 'object') SAVE.bestLaps = s.bestLaps;
+        if (s.tuning && typeof s.tuning === 'object') {
+          for (const [id, t] of Object.entries(s.tuning)) {
+            if (t && typeof t === 'object') SAVE.tuning[id] = t;
+          }
+        }
+        if (s.career && typeof s.career === 'object') {
+          if (typeof s.career.pts === 'number' && Number.isFinite(s.career.pts)) SAVE.career.pts = s.career.pts;
+          if (Array.isArray(s.career.done)) SAVE.career.done = s.career.done.filter((x) => typeof x === 'string');
+          if (Array.isArray(s.career.prizeWon)) SAVE.career.prizeWon = s.career.prizeWon.filter((x) => typeof x === 'string');
+          if (s.career.best && typeof s.career.best === 'object') {
+            for (const [id, v] of Object.entries(s.career.best)) {
+              if (typeof v === 'number' && v >= 1 && v <= 3) SAVE.career.best[id] = Math.floor(v);
+            }
+          }
+        }
+        if (s.licenses && typeof s.licenses === 'object') {
+          for (const [id, m] of Object.entries(s.licenses)) {
+            if (typeof m === 'string') SAVE.licenses[id] = m;
+          }
+        }
+        fresh = false;
+      }
+    } catch (e) { /* corrupt or blocked storage: fall back to a fresh save */ }
+    // Sanity pass: only real cars, only owned selections, tuning levels are whole numbers 0..3
+    SAVE.credits = Math.max(0, SAVE.credits);
+    SAVE.owned = SAVE.owned.filter((id, i, a) => a.indexOf(id) === i && CARS.some((c) => c.id === id));
+    if (SAVE.selected && !SAVE.owned.includes(SAVE.selected)) SAVE.selected = null;
+    for (const id of Object.keys(SAVE.tuning)) {
+      if (!CARS.some((c) => c.id === id)) { delete SAVE.tuning[id]; continue; }
+      const t = SAVE.tuning[id];
+      for (const k of ['engine', 'tyres', 'brakes', 'suspension', 'weight', 'turbo']) {
+        const v = Number(t[k]);
+        t[k] = Number.isFinite(v) ? Math.max(0, Math.min(3, Math.floor(v))) : 0;
+      }
+    }
+    for (const [id, m] of Object.entries(SAVE.licenses)) {
+      if (m !== 'gold' && m !== 'silver' && m !== 'bronze') delete SAVE.licenses[id];
+    }
+    if (fresh) {
+      SAVE.credits = STARTING_CREDITS;
+      saveSave();
+    }
+    if (SAVE.owned.length === 0 && SAVE.selected !== null) SAVE.selected = null;
+  }
+  function saveSave() {
+    try { localStorage.setItem('gc-save', JSON.stringify(SAVE)); } catch (e) {}
+  }
+  function resetSave() {
+    SAVE.credits = STARTING_CREDITS;
+    SAVE.owned = [];
+    SAVE.selected = null;
+    SAVE.bestLaps = {};
+    SAVE.tuning = {};
+    SAVE.career = { pts: 0, done: [], prizeWon: [], best: {} };
+    SAVE.licenses = {};
+    try {
+      localStorage.removeItem('gc-save');
+      localStorage.removeItem('gc-traffic-best-endless');
+      localStorage.removeItem('gc-traffic-best-timetrial');
+      localStorage.removeItem('gc-traffic-best-twoway');
+    } catch (e) {}
+    saveSave();  // writes a fresh save so a reload starts clean too
+    refreshDealership();
+    refreshGarage();
+    refreshTuning();
+    refreshCareer();
+    if (typeof refreshLicense === 'function') refreshLicense();
+  }
+
+  // ---- Cars ----
+  const MAKERS = [
+    { id: 'veloce', name: 'VELOCE MOTORS' },
+    { id: 'kestrel', name: 'KESTREL WORKS' },
+    { id: 'orion',   name: 'ORION AUTOMOTIVE' }
+  ];
+  const CARS = [
+    // Veloce Motors: cheap runabouts
+    { id: 'v-piccio',   maker: 'veloce', name: 'PICCIO',        color: '#d62828', price: 6800,  power: 40, weight: 42, handling: 46, grip: 44 },
+    { id: 'v-rondine',  maker: 'veloce', name: 'RONDINE',       color: '#f4a259', price: 9500,  power: 48, weight: 50, handling: 52, grip: 50 },
+    { id: 'v-falco',    maker: 'veloce', name: 'FALCO GT',      color: '#06d6a0', price: 16500, power: 62, weight: 58, handling: 60, grip: 58 },
+    // Kestrel Works: sporty mid range
+    { id: 'k-merlo',    maker: 'kestrel', name: 'MERLO S',       color: '#3a86ff', price: 11800, power: 54, weight: 52, handling: 58, grip: 56 },
+    { id: 'k-sparviero',maker: 'kestrel', name: 'SPARVIERO',    color: '#ffd166', price: 21000, power: 70, weight: 62, handling: 66, grip: 62 },
+    { id: 'k-alba',     maker: 'kestrel', name: 'ALBA RS',      color: '#ef476f', price: 38000, power: 82, weight: 68, handling: 74, grip: 70 },
+    // Orion Automotive: big power
+    { id: 'o-quasar',   maker: 'orion',   name: 'QUASAR',       color: '#8338ec', price: 13500, power: 60, weight: 66, handling: 54, grip: 52 },
+    { id: 'o-eclisse',  maker: 'orion',   name: 'ECLISSE GT-R', color: '#212529', price: 45000, power: 88, weight: 72, handling: 72, grip: 74 },
+    { id: 'o-nova',     maker: 'orion',   name: 'NOVA LM',      color: '#e5e5e5', price: 62000, power: 100, weight: 78, handling: 82, grip: 84 }
+  ];
+  function carById(id) {
+    if (id === 'loaner') return START_CAR;
+    return CARS.find((c) => c.id === id) || null;
+  }
+
+  // License tests always use the standard loaner so medal times are fair whatever you own.
+  let licenseCarLock = false;
+  // The car you race with: garage car when selected, otherwise the free loaner.
+  function currentCar() {
+    if (licenseCarLock) return START_CAR;
+    const c = SAVE.selected ? carById(SAVE.selected) : null;
+    return c || START_CAR;
+  }
+  // ---- Tuning: 6 parts, 3 levels each, real stat changes, saved per car ----
+  const TUNE_PARTS = [
+    { key: 'engine',      name: 'ENGINE',          price: [2500, 5000, 9000],   stat: 'power' },
+    { key: 'tyres',       name: 'TYRES',           price: [2000, 4200, 8000],   stat: 'grip' },
+    { key: 'brakes',      name: 'BRAKES',          price: [1500, 3200, 6000],   stat: 'braking' },
+    { key: 'suspension',  name: 'SUSPENSION',      price: [1800, 3800, 7000],   stat: 'handling' },
+    { key: 'weight',      name: 'WEIGHT REDUCTION', price: [2200, 4600, 8500], stat: 'weight' },
+    { key: 'turbo',       name: 'TURBO',           price: [4000, 8000, 15000], stat: 'power' }
+  ];
+  const TUNE_MAX = 3;
+  // How much each stat point (from spec or tuning) shifts performance.
+  const TUNE_EFFECT = {
+    power:    { accel: 0.0040, top: 0.0022 },
+    grip:     { corner: 0.0026, brakeDecel: 0.0020 },
+    braking:  { brakeDecel: 0.0050 },
+    handling: { steer: 0.0030, corner: 0.0014 },
+    weight:   { accel: 0.0022, brakeDecel: 0.0012, steer: 0.0012 }  // lower weight = better everywhere
+  };
+  function tuneLevels(carId) {
+    return SAVE.tuning[carId] || { engine: 0, tyres: 0, brakes: 0, suspension: 0, weight: 0, turbo: 0 };
+  }
+  // Tuning bonus in stat points per part level.
+  const TUNE_GAIN = { engine: 4, tyres: 4, brakes: 4, suspension: 4, weight: 3, turbo: 5 };
+
+  // Effective spec = dealership stats plus tuning bonuses (loaner: modest flat tuning allowed too).
+  function effSpec(car, ignoreTuning) {
+    const t = ignoreTuning ? {} : tuneLevels(car.id);
+    const s = { power: car.power, weight: car.weight, handling: car.handling, grip: car.grip };
+    let brakePts = 0;
+    for (const p of TUNE_PARTS) {
+      const lv = Math.max(0, Math.min(TUNE_MAX, t[p.key] || 0));
+      if (!lv) continue;
+      if (p.stat === 'braking') brakePts += TUNE_GAIN[p.key] * lv;
+      else if (p.stat === 'weight') s.weight = Math.max(5, s.weight - TUNE_GAIN[p.key] * lv); // reduction
+      else s[p.stat] += TUNE_GAIN[p.key] * lv;
+    }
+    s.braking = 55 + brakePts;   // 55 = neutral, same baseline as every other stat
+    return s;
+  }
+
+  // Performance multipliers from the effective spec. Every stat has a visible effect:
+  // power -> accel + top speed, weight -> accel/braking/steering, handling -> steering + cornering,
+  // grip -> cornering + braking, braking -> brake decel.
+  function carSpec(car, ignoreTuning) {
+    const s = effSpec(car, ignoreTuning);
+    const m = (stat, per) => (s[stat] - 55) * per;   // baseline 55 = neutral
+    const accel = 1 + m('power', 0.0040) + m('weight', -0.0022);
+    const top = 1 + m('power', 0.0022);
+    const steer = 1 + m('handling', 0.0030);
+    const corner = 1 + m('grip', 0.0026) + m('handling', 0.0014);
+    const brakeDecel = 1 + m('braking', 0.0050) + m('grip', 0.0020) + m('weight', -0.0012);
+    const steerFinal = steer - (s.weight - 55) * 0.0012;
+    return { accel, top, steer: steerFinal, corner, brake: brakeDecel };
+  }
+  function updatePlayerCarVisual() {
+    playerCarColor = currentCar().color;
+  }
+
+  // While replaying, these return the physics snapshot captured when the race started, so the
+  // replay is identical even if the player has since tuned or swapped cars.
+  let carPhysics = null;
+  function carTopSpeed()    { return carPhysics ? carPhysics.top : CONFIG.MAX_SPEED * carSpec(currentCar()).top; }
+  function carAccel()       { return carPhysics ? carPhysics.accel : CONFIG.ACCEL * carSpec(currentCar()).accel; }
+  function carSteerSpeed()  { return carPhysics ? carPhysics.steer : CONFIG.STEER_SPEED * carSpec(currentCar()).steer; }
+  function carBrakeDecel()  { return carPhysics ? carPhysics.brake : CONFIG.BRAKE_DECEL * carSpec(currentCar()).brake; }
+  function carCornerGrip()  { return carPhysics ? carPhysics.grip : carSpec(currentCar()).corner; }
+  function carTopMult()     { return carPhysics ? carPhysics.topMult : carSpec(currentCar()).top; }
+  function carGearTop(i)    { return GEAR_TOPS[i] * carTopMult(); }
+
+  // Race prize table by finishing position (P1..P7), scaled by difficulty.
+  const RACE_PRIZES = [5000, 3500, 2500, 1800, 1200, 800, 500];
+  function awardRaceCredits(pos) {
+    const amount = Math.round(RACE_PRIZES[Math.max(0, Math.min(RACE_PRIZES.length - 1, pos - 1))] * DIFFICULTY[settings.difficulty].aiSpeed);
+    SAVE.credits += amount;
+    saveSave();
+    return amount;
+  }
 
   // Garage hook: use a selected garage car when one exists, otherwise the default red car.
   let playerCarColor = '#d62828';
-  try {
-    const g = window.garage;
-    if (g && g.selectedCar && g.selectedCar.color) playerCarColor = g.selectedCar.color;
-  } catch (e) {}
+  loadSave();
+  updatePlayerCarVisual();
 
   const DIFFICULTY = [
     { name: 'EASY',   aiSpeed: 0.86, lookahead: 600,  steer: 2.2 },
@@ -697,6 +1335,7 @@
   function updateWeather(dt) {
     const wzone = freeDrive.active ? ZONES[freeDrive.zoneIdx]
       : trafficRun.active ? ZONES[trafficRun.zoneIdx]
+      : licenseTest.active ? ZONES[LICENSE_TESTS[licenseTest.testIdx].zone]
       : ZONES[TRACKS[settings.track].zone];
     if (wzone.weather !== 'snow') {
       if (snow.length > 0) snow.length = Math.max(0, snow.length - 4);
@@ -736,11 +1375,199 @@
     ctx.fill();
   }
 
+  // ---- Driving effects: tyre smoke, sparks, wind streaks, slipstream ----
+  const fx = {
+    smoke: [], sparks: [], lines: [],
+    draft: 0, smokeAcc: 0, lineAcc: 0, scrapeCd: 0
+  };
+
+  function resetFx() {
+    fx.smoke.length = 0;
+    fx.sparks.length = 0;
+    fx.lines.length = 0;
+    fx.draft = 0;
+    fx.smokeAcc = 0;
+    fx.lineAcc = 0;
+    fx.scrapeCd = 0;
+  }
+
+  function spawnSmoke(steer) {
+    if (fx.smoke.length > 110) fx.smoke.shift();
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const life = 0.45 + Math.random() * 0.5;
+    fx.smoke.push({
+      x: CONFIG.WIDTH / 2 + side * (108 + Math.random() * 30) - steer * 16,
+      y: CONFIG.HEIGHT - 48 + Math.random() * 14,
+      vx: -steer * 26 + side * 18 + (Math.random() - 0.5) * 50,
+      vy: 25 + Math.random() * 65,
+      r: 7 + Math.random() * 9,
+      life, maxLife: life,
+      alpha: 0.42 + Math.random() * 0.25
+    });
+  }
+
+  function spawnSparks(side, power) {
+    side = side || 1;
+    power = power || 1;
+    const n = Math.round(10 * power);
+    for (let i = 0; i < n; i++) {
+      if (fx.sparks.length > 80) fx.sparks.shift();
+      const life = 0.18 + Math.random() * 0.28;
+      fx.sparks.push({
+        x: CONFIG.WIDTH / 2 + side * (92 + Math.random() * 26),
+        y: CONFIG.HEIGHT - 92 + Math.random() * 34,
+        vx: side * (70 + Math.random() * 230) + (Math.random() - 0.5) * 70,
+        vy: -60 - Math.random() * 210,
+        life, maxLife: life
+      });
+    }
+  }
+
+  function spawnWindLine(draft) {
+    if (fx.lines.length > 70) fx.lines.shift();
+    const life = 0.3 + Math.random() * 0.4;
+    fx.lines.push({
+      angle: Math.random() * Math.PI * 2,
+      r: 50 + Math.random() * 260,
+      len: 30 + Math.random() * 70,
+      speed: 650 + Math.random() * 850 + draft * 700,
+      life, maxLife: life,
+      alpha: 0.08 + Math.random() * 0.13 + draft * 0.13,
+      width: 1 + Math.random() * 1.1,
+      draft: draft > 0.2
+    });
+  }
+
+  function updateDrivingFx(dt, handbrake, steer, speedPercent) {
+    fx.scrapeCd = Math.max(0, fx.scrapeCd - dt);
+
+    // White tyre smoke when the rears break traction (handbrake / hard cornering).
+    const sliding = handbrake && player.speed > 1200;
+    const hardCorner = Math.abs(steer) > 0.45 && speedPercent > 0.55;
+    if (sliding || hardCorner) {
+      fx.smokeAcc += dt * (sliding ? 52 : 20) * (0.55 + speedPercent);
+      while (fx.smokeAcc >= 1) { spawnSmoke(steer); fx.smokeAcc -= 1; }
+    } else {
+      fx.smokeAcc = 0;
+    }
+
+    // Subtle radial wind lines at speed; drafting adds a stronger stream.
+    if (speedPercent > 0.45) {
+      fx.lineAcc += dt * (speedPercent - 0.42) * 52 * (1 + fx.draft * 2.2);
+      while (fx.lineAcc >= 1) { spawnWindLine(fx.draft); fx.lineAcc -= 1; }
+    } else {
+      fx.lineAcc = 0;
+    }
+
+    for (let i = fx.smoke.length - 1; i >= 0; i--) {
+      const p = fx.smoke[i];
+      p.life -= dt;
+      if (p.life <= 0) { fx.smoke.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.96; p.vy = p.vy * 0.97 + 8 * dt;
+      p.r += (26 + p.r * 0.9) * dt;
+    }
+    for (let i = fx.sparks.length - 1; i >= 0; i--) {
+      const p = fx.sparks[i];
+      p.life -= dt;
+      if (p.life <= 0) { fx.sparks.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vy += 620 * dt; p.vx *= 0.97;
+    }
+    for (let i = fx.lines.length - 1; i >= 0; i--) {
+      const p = fx.lines[i];
+      p.life -= dt;
+      if (p.life <= 0 || p.r > 1100) { fx.lines.splice(i, 1); continue; }
+      p.r += p.speed * dt;
+    }
+  }
+
+  function updateDraft(dt) {
+    let best = 0;
+    const top = carTopSpeed();
+    if (player.speed > top * 0.3 && aiCars.length > 0) {
+      const wrap = !freeDrive.active && !trafficRun.active && !licenseTest.active;
+      for (const car of aiCars) {
+        let dz = car.z - player.z;
+        if (wrap && trackLength > 0) {
+          if (dz > trackLength / 2) dz -= trackLength;
+          else if (dz < -trackLength / 2) dz += trackLength;
+        }
+        const gap = Math.abs(car.x - player.x);
+        if (dz > 120 && dz < 2800 && gap < 0.45) {
+          const closeness = 1 - (dz - 120) / 2680;
+          const align = 1 - gap / 0.45;
+          best = Math.max(best, closeness * align);
+        }
+      }
+    }
+    const target = Math.min(1, best);
+    fx.draft += (target - fx.draft) * Math.min(1, dt * (target > fx.draft ? 2.4 : 3.6));
+    if (fx.draft < 0.01) fx.draft = 0;
+    if (fx.draft > 0.02) {
+      player.speed += top * 0.10 * fx.draft * dt;
+      player.speed = Math.min(player.speed, top * (1 + 0.12 * fx.draft));
+    }
+  }
+
+  function drawSmoke() {
+    for (const p of fx.smoke) {
+      const t = p.life / p.maxLife;
+      ctx.globalAlpha = p.alpha * Math.min(1, t * 1.6);
+      ctx.fillStyle = '#f4f6f8';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSparks() {
+    if (fx.sparks.length === 0) return;
+    ctx.save();
+    ctx.strokeStyle = '#ff9f1c';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#ff6b00';
+    ctx.shadowBlur = 8;
+    for (const p of fx.sparks) {
+      const t = p.life / p.maxLife;
+      ctx.globalAlpha = Math.min(1, t * 2);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.018, p.y - p.vy * 0.018);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawWindLines() {
+    if (fx.lines.length === 0) return;
+    const cx = CONFIG.WIDTH / 2, cy = CONFIG.HEIGHT * 0.46;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const p of fx.lines) {
+      const t = p.life / p.maxLife;
+      ctx.globalAlpha = Math.min(1, t * 1.5) * p.alpha;
+      ctx.strokeStyle = p.draft ? '#b9dcff' : '#e8f1ff';
+      ctx.lineWidth = p.width;
+      const ca = Math.cos(p.angle), sa = Math.sin(p.angle);
+      ctx.beginPath();
+      ctx.moveTo(cx + ca * p.r, cy + sa * p.r);
+      ctx.lineTo(cx + ca * (p.r + p.len), cy + sa * (p.r + p.len));
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  function addScrapeShake() {
+    trafficRun.shake = Math.max(trafficRun.shake, 0.22);
+  }
+
   // Gears: top speed of each gear as a fraction of MAX_SPEED (last is >1 so max speed is reachable)
   const GEAR_TOPS = [0.18, 0.34, 0.50, 0.66, 0.83, 1.06].map(f => f * CONFIG.MAX_SPEED);
-  function gearLow(g) { return g <= 1 ? 0 : GEAR_TOPS[g - 2] * 0.62; }
+  function gearLow(g) { return g <= 1 ? 0 : GEAR_TOPS[g - 2] * 0.62 * carTopMult(); }
   function gearRpm(g, speed) {
-    const lo = gearLow(g), hi = GEAR_TOPS[g - 1];
+    const lo = gearLow(g), hi = GEAR_TOPS[g - 1] * carTopMult();
     return 0.2 + 0.8 * Math.max(0, Math.min(1, (speed - lo) / (hi - lo)));
   }
 
@@ -829,6 +1656,7 @@
   // INPUT
   // =========================================================================
   const keys = {};
+  const touchInput = { left: false, right: false, accel: false, brake: false };
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
@@ -839,13 +1667,22 @@
     keys[e.code] = false;
   });
 
+  // Mobile browser gesture guards: no scroll, pinch-zoom, double-tap zoom or long-press menu on the canvas.
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((ev) => {
+    canvas.addEventListener(ev, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('gesturestart', (e) => e.preventDefault());
+  document.addEventListener('dblclick', (e) => { if (e.target === canvas) e.preventDefault(); }, { passive: false });
+
   function getInput() {
+    if (replay.active && replay.input) return replay.input;
     return {
-      up: keys['ArrowUp'] || keys['KeyW'],
-      down: keys['ArrowDown'] || keys['KeyS'],
-      left: keys['ArrowLeft'] || keys['KeyA'],
-      right: keys['ArrowRight'] || keys['KeyD'],
-      brake: keys['Space']
+      up: keys['ArrowUp'] || keys['KeyW'] || touchInput.accel,
+      down: keys['ArrowDown'] || keys['KeyS'] || touchInput.brake,
+      left: keys['ArrowLeft'] || keys['KeyA'] || touchInput.left,
+      right: keys['ArrowRight'] || keys['KeyD'] || touchInput.right,
+      brake: keys['Space'] || touchInput.brake
     };
   }
 
@@ -853,6 +1690,18 @@
     const c = e.code;
     if (wheel.active) return; // wheel menu handles its own keys
     if (race.state === 'setup') return; // menus handle their own keys
+    if (licenseTest.active) {
+      if (c === 'Escape' || c === 'KeyP') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exitLicenseTest();
+      }
+      if (settings.manual && licenseTest.state === 'running' && !paused && !e.repeat) {
+        if (c === 'KeyE' && player.gear < 6) player.gear++;
+        if (c === 'KeyQ' && player.gear > 1) player.gear--;
+      }
+      return;
+    }
     if (trafficRun.active) {
       if (c === 'Escape' || c === 'KeyP') {
         e.preventDefault();
@@ -882,9 +1731,15 @@
       paused = !paused;
       return;
     }
-    if (c === 'Escape' && (paused || race.state === 'finished')) {
-      quitToMenu();
-      return;
+    if (c === 'Escape') {
+      if (e.repeat) return;
+      if (paused || race.state === 'finished') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        returnToSetup();
+        return;
+      }
+      if (race.state === 'racing' || race.state === 'countdown') { paused = true; return; }
     }
     if (race.state === 'racing' && !paused && settings.manual && !e.repeat) {
       if (c === 'KeyE' && player.gear < 6) player.gear++;
@@ -1028,15 +1883,15 @@
     paused = false;
   }
 
-  function goToSetup() {
-    quitToMenu();
-  }
-
-  function quitToMenu() {
+  function returnToSetup() {
     paused = false;
+    finishbar.classList.add('hidden');
+    race.eventId = null;   // leaving a career event early must not turn the next race into it
     restartRace();
     race.state = 'setup';
-    closeToWheel();
+    // Back to the screen the race was started from (Esc again there returns to the main menu)
+    if (race.origin === 'career') { refreshCareer(); showScreen('scr-career'); }
+    else showScreen('scr-arcade');
   }
 
   function findSegment(z) {
@@ -1098,6 +1953,16 @@
     // Road surface
     const roadColor = isDark ? COLORS.ROAD_DARK : COLORS.ROAD_LIGHT;
     drawPolygon(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, roadColor);
+    if (licenseTest.active && p1.world) {
+      const lt = LICENSE_TESTS[licenseTest.testIdx];
+      const wz = p1.world.z;
+      if (lt.stopMinZ !== undefined && wz >= lt.stopMinZ && wz < lt.stopMaxZ) {
+        drawPolygon(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, isDark ? '#9b1c1c' : '#c1121f');
+      } else if (lt.finishZ !== undefined && wz >= lt.finishZ && wz < lt.finishZ + 3 * CONFIG.SEGMENT_LENGTH) {
+        const n = Math.floor(wz / CONFIG.SEGMENT_LENGTH);
+        drawPolygon(x1 - w1, y1, x1 + w1, y1, x2 + w2, y2, x2 - w2, y2, n % 2 ? '#f8f9fa' : '#14181f');
+      }
+    }
 
     // Lane markings (dashed on light segments)
     const lanes = trafficRun.active ? trafficRun.lanes : CONFIG.LANES;
@@ -1141,14 +2006,48 @@
     ctx.fill();
   }
 
+  function drawHoodView(steerDir) {
+    const W = CONFIG.WIDTH, H = CONFIG.HEIGHT;
+    const skew = steerDir * 22;
+    ctx.save();
+    // Windscreen cowl shadow along the bottom of the frame
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(0, H - 20, W, 20);
+    // The bonnet, seen from a low camera over the nose of the car
+    const g = ctx.createLinearGradient(0, H - 140, 0, H);
+    g.addColorStop(0, shade(playerCarColor, 1.25));
+    g.addColorStop(0.55, playerCarColor);
+    g.addColorStop(1, shade(playerCarColor, 0.55));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 300 + skew, H - 140);
+    ctx.quadraticCurveTo(W / 2 + skew, H - 178, W / 2 + 300 + skew, H - 140);
+    ctx.lineTo(W + 40, H + 40);
+    ctx.lineTo(-40, H + 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 + skew, H - 152);
+    ctx.lineTo(W / 2 + skew * 1.5, H);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawPlayerCar(steerDir, speedRatio) {
-    const cx = CONFIG.WIDTH / 2;
-    const cy = CONFIG.HEIGHT - 85 + (speedRatio > 0.1 ? Math.sin(Date.now() * 0.04) * 1.5 : 0);
+    const cam = replay.active ? REPLAY_CAMS[replay.camera] : null;
+    if (cam && cam.hood) { drawHoodView(steerDir); return; }
+    const cx = CONFIG.WIDTH / 2 + (cam ? cam.carX : 0) +
+      (photo.active && photo.source === 'replay' ? -photo.side * 130 : 0);
+    const cy = CONFIG.HEIGHT + (cam ? cam.carY : -85) +
+      (speedRatio > 0.1 ? Math.sin(Date.now() * 0.04) * 1.5 : 0);
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(steerDir * 0.05);
-    ctx.scale(CONFIG.PLAYER_CAR_SCALE, CONFIG.PLAYER_CAR_SCALE);
+    const carScale = CONFIG.PLAYER_CAR_SCALE * (cam ? cam.carScale : 1);
+    ctx.scale(carScale, carScale);
 
     // Shadow
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -1277,6 +2176,7 @@
   }
 
   function render() {
+    if (photo.active && photo.source === 'garage') { drawGaragePhoto(); return; }
     ctx.clearRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
 
     let shx = 0, shy = 0;
@@ -1287,10 +2187,21 @@
     ctx.save();
     ctx.translate(shx, shy);
 
+    if (photo.active && photo.source === 'replay' && photo.zoom !== 1) {
+      ctx.translate(CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2);
+      ctx.scale(photo.zoom, photo.zoom);
+      ctx.translate(-CONFIG.WIDTH / 2, -CONFIG.HEIGHT / 2);
+    }
+
+    const cam = replay.active ? REPLAY_CAMS[replay.camera] : null;
+    const camH = (cam ? cam.height : CONFIG.CAMERA_HEIGHT) +
+      (photo.active && photo.source === 'replay' ? photo.lift * 420 : 0);
+    const camXOff = photo.active && photo.source === 'replay' ? photo.side * CONFIG.ROAD_WIDTH * 0.25 : 0;
+
     const baseSegment = findSegment(player.z);
     const basePercent = (player.z % CONFIG.SEGMENT_LENGTH) / CONFIG.SEGMENT_LENGTH;
-    const playerSegment = findSegment(player.z + CONFIG.CAMERA_HEIGHT * CONFIG.CAMERA_DEPTH);
-    const playerPercent = ((player.z + CONFIG.CAMERA_HEIGHT * CONFIG.CAMERA_DEPTH) % CONFIG.SEGMENT_LENGTH) / CONFIG.SEGMENT_LENGTH;
+    const playerSegment = findSegment(player.z + camH * CONFIG.CAMERA_DEPTH);
+    const playerPercent = ((player.z + camH * CONFIG.CAMERA_DEPTH) % CONFIG.SEGMENT_LENGTH) / CONFIG.SEGMENT_LENGTH;
     const playerY = playerSegment.p1.world.y + (playerSegment.p2.world.y - playerSegment.p1.world.y) * playerPercent;
 
     drawSkyAndHills(player.skyOffset);
@@ -1304,8 +2215,8 @@
       const looped = seg.index < baseSegment.index;
       const camZ = player.z - (looped ? trackLength : 0);
 
-      project(seg.p1, (player.x * CONFIG.ROAD_WIDTH) - x, playerY + CONFIG.CAMERA_HEIGHT, camZ);
-      project(seg.p2, (player.x * CONFIG.ROAD_WIDTH) - x - dx, playerY + CONFIG.CAMERA_HEIGHT, camZ);
+      project(seg.p1, (player.x * CONFIG.ROAD_WIDTH) - x - camXOff, playerY + camH, camZ);
+      project(seg.p2, (player.x * CONFIG.ROAD_WIDTH) - x - dx - camXOff, playerY + camH, camZ);
 
       x += dx;
       dx += seg.curve;
@@ -1359,15 +2270,22 @@
       }
     }
 
-    const zone = trafficRun.active ? ZONES[trafficRun.zoneIdx] : freeDrive.active ? ZONES[freeDrive.zoneIdx] : ZONES[TRACKS[settings.track].zone];
+    const zone = trafficRun.active ? ZONES[trafficRun.zoneIdx] : freeDrive.active ? ZONES[freeDrive.zoneIdx] : licenseTest.active ? ZONES[LICENSE_TESTS[licenseTest.testIdx].zone] : ZONES[TRACKS[settings.track].zone];
     const isNight = (zone.weather === 'night') || (trafficRun.active && trafficRun.night > 0.5) || (freeDrive.active && freeDrive.night > 0.5);
     if (isNight) drawHeadlights();
+    drawSmoke();
     const blink = trafficRun.invuln > 0 && (Math.floor(trafficRun.invuln * 12) % 2 === 0);
     if (blink) ctx.globalAlpha = 0.5;
     drawPlayerCar(player.steerVisual, player.speed / CONFIG.MAX_SPEED);
     ctx.globalAlpha = 1;
+    drawSparks();
+    drawWindLines();
     if (zone.weather === 'snow') drawSnow();
-    if (race.state === 'setup') {
+    if (photo.active) {
+      // Clean frame for the photo - no HUD, no overlays.
+    } else if (replay.active) {
+      drawReplayHUD();
+    } else if (race.state === 'setup') {
       // Attract-mode dim behind the menu UI
       ctx.fillStyle = 'rgba(5, 8, 14, 0.6)';
       ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
@@ -1403,7 +2321,7 @@
         if (dist > 5500) return null;
         const cornerSpeed = CORNER_CFG.CORNER_TARGET * CONFIG.MAX_SPEED;
         let rec = 1;
-        while (rec < 6 && GEAR_TOPS[rec - 1] < cornerSpeed) rec++;
+        while (rec < 6 && carGearTop(rec - 1) < cornerSpeed) rec++;
         return rec;
       }
     }
@@ -1566,6 +2484,7 @@
   }
 
   function drawRaceHUD() {
+    if (licenseTest.active) { drawLicenseHUD(); return; }
     if (trafficRun.active) { drawTrafficHUD(); return; }
     if (freeDrive.active) { drawFreeHUD(); return; }
     // Speedometer (bottom-right)
@@ -1661,6 +2580,16 @@
           ctx.fillText(formatTime(r.time), CONFIG.WIDTH - 310, y);
         }
 
+        // Prize money line
+        ctx.fillStyle = '#ffd166';
+        ctx.font = 'bold 22px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`PRIZE: Cr. ${race.prize}`, CONFIG.WIDTH / 2, 200 + (race.results.length - 1) * 44 + 18);
+        const bk = SAVE.bestLaps[TRACKS[settings.track].name];
+        ctx.fillStyle = '#adb5bd';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText(`TRACK BEST LAP: ${formatTime(bk)}`, CONFIG.WIDTH / 2, 200 + (race.results.length - 1) * 44 + 44);
+
         // Restart button
         ctx.fillStyle = '#3a86ff';
         ctx.fillRect(CONFIG.WIDTH / 2 - 120, CONFIG.HEIGHT - 120, 240, 56);
@@ -1670,9 +2599,131 @@
         ctx.fillText('RESTART (ENTER / R)', CONFIG.WIDTH / 2, CONFIG.HEIGHT - 85);
         ctx.fillStyle = '#e2e8f0';
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillText('ESC - CHANGE TRACK / SETTINGS', CONFIG.WIDTH / 2, CONFIG.HEIGHT - 36);
+        ctx.fillText('ESC - BACK TO RACE SETUP   ·   V - REPLAY LAST RACE', CONFIG.WIDTH / 2, CONFIG.HEIGHT - 36);
       }
     }
+  }
+
+  // =========================================================================
+  // REPLAY / PHOTO RENDERING
+  // =========================================================================
+  function drawReplayHUD() {
+    const W = CONFIG.WIDTH, H = CONFIG.HEIGHT;
+    const bar = Math.round(64 * replay.letterbox);
+    if (bar > 0) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, bar);
+      ctx.fillRect(0, H - bar, W, bar);
+    }
+    if (bar < 56) return;
+
+    const track = TRACKS[replay.track] ? TRACKS[replay.track].name : '';
+    const carName = (currentCar() || START_CAR).name;
+    const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
+    const lap = Math.max(1, Math.min(CONFIG.TOTAL_LAPS, player.lap));
+    const pct = replay.frames.length ? Math.min(1, replay.idx / replay.frames.length) : 0;
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    // REC dot
+    if (Math.floor(Date.now() / 500) % 2 === 0) {
+      ctx.fillStyle = '#ef233c';
+      ctx.beginPath();
+      ctx.arc(46, 36, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 23px "Segoe UI",Arial,sans-serif';
+    ctx.fillText('REPLAY', 62, 44);
+    ctx.fillStyle = '#9fb0c8';
+    ctx.font = '700 12px "Segoe UI",Arial,sans-serif';
+    ctx.fillText(`${track.toUpperCase()}   ·   LAP ${lap}/${CONFIG.TOTAL_LAPS}`, 46, 66);
+
+    // Timing (top-right)
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 27px monospace';
+    ctx.fillText(formatTime(replay.elapsed), W - 46, 44);
+    ctx.fillStyle = '#9fb0c8';
+    ctx.font = '700 12px "Segoe UI",Arial,sans-serif';
+    ctx.fillText(`P${player.position}/${CONFIG.AI_COUNT + 1}   ·   ${kmh} KM/H`, W - 46, 66);
+
+    // Car + camera (bottom)
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 14px "Segoe UI",Arial,sans-serif';
+    ctx.fillText(carName, 46, H - 24);
+    ctx.fillStyle = '#7f8ea6';
+    ctx.font = '700 11px monospace';
+    ctx.fillText(`G${player.gear}`, 46 + ctx.measureText(carName).width + 14, H - 24);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#9fb0c8';
+    ctx.font = '700 11px "Segoe UI",Arial,sans-serif';
+    ctx.fillText(REPLAY_CAMS[replay.camera].name, W - 46, H - 44);
+    // Progress bar
+    const pw = 240, px = W - 46 - pw, py = H - 34;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(px, py, pw, 4);
+    ctx.fillStyle = '#3a86ff';
+    ctx.fillRect(px, py, pw * pct, 4);
+    ctx.restore();
+
+    if (paused || replay.paused || replay.finished) {
+      ctx.fillStyle = 'rgba(4, 6, 10, 0.5)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 44px "Segoe UI",Arial,sans-serif';
+      ctx.fillText(replay.finished ? 'REPLAY COMPLETE' : 'REPLAY PAUSED', W / 2, H / 2 - 8);
+      ctx.fillStyle = '#9fb0c8';
+      ctx.font = '700 13px "Segoe UI",Arial,sans-serif';
+      const hint = replay.finished
+        ? 'SPACE WATCH AGAIN   ·   ESC EXIT'
+        : 'SPACE RESUME   ·   F PHOTO MODE   ·   C CAMERA   ·   ESC EXIT';
+      ctx.fillText(hint, W / 2, H / 2 + 34);
+      ctx.restore();
+    }
+  }
+
+  function drawGaragePhoto() {
+    const W = CONFIG.WIDTH, H = CONFIG.HEIGHT;
+    const car = currentCar() || START_CAR;
+    ctx.fillStyle = '#080b11';
+    ctx.fillRect(0, 0, W, H);
+    const wall = ctx.createRadialGradient(W / 2, H * 0.34, 60, W / 2, H * 0.5, W * 0.7);
+    wall.addColorStop(0, '#2c374a');
+    wall.addColorStop(0.55, '#151c27');
+    wall.addColorStop(1, '#070a10');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, W, H);
+    const floor = ctx.createLinearGradient(0, H * 0.68, 0, H);
+    floor.addColorStop(0, 'rgba(255,255,255,0.10)');
+    floor.addColorStop(1, 'rgba(255,255,255,0.01)');
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+    const carX = W / 2 + photo.side * 300;
+    const carY = H * 0.78 - photo.lift * 150;
+
+    ctx.save();
+    ctx.translate(W / 2, H * 0.6);
+    ctx.scale(photo.zoom, photo.zoom);
+    ctx.translate(-W / 2, -H * 0.6);
+    // Soft key light behind the car
+    const spot = ctx.createRadialGradient(carX, carY - 40, 20, carX, carY - 20, 340);
+    spot.addColorStop(0, 'rgba(255,255,255,0.16)');
+    spot.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(carX, carY + 10, 230, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const type = car.type === 'truck' ? 'truck' : car.type === 'van' ? 'van' : 'sedan';
+    drawCarSprite(carX, carY, 0.00095, car.color, false, type);
+    ctx.restore();
   }
 
   // =========================================================================
@@ -1692,19 +2743,63 @@
   };
 
   const race = {
-    state: 'countdown', // 'countdown' | 'racing' | 'finished'
+    state: 'setup',     // 'setup' (menus) | 'countdown' | 'racing' | 'finished'
     countdownTimer: 3.5,
     lapTime: 0,
     totalTime: 0,
     bestLap: null,
     finishSplashTimer: 0,
-    results: []
+    results: [],
+    prize: 0,
+    eventId: null,  // set when the race was launched from a Career event
+    origin: 'quick' // where Esc / CONTINUE returns to: 'quick' (Race setup) or 'career' (event map)
+  };
+
+  // ---- REPLAY + PHOTO MODE ----
+  const REPLAY_CAMS = [
+    { name: 'CHASE CAM', height: 1000, carScale: 1,    carY: -85, carX: 0, hood: false },
+    { name: 'HOOD CAM',  height: 520,  carScale: 1,    carY: 0,   carX: 0, hood: true },
+    { name: 'FAR CHASE', height: 1750, carScale: 0.74, carY: -62, carX: 0, hood: false }
+  ];
+
+  const replay = {
+    active: false, paused: false, finished: false,
+    frames: [],            // { dt, up, down, left, right, brake, gear, t } per simulated frame
+    idx: 0, camera: 0, letterbox: 0, elapsed: 0,
+    track: 0, gridPos: CONFIG.AI_COUNT, difficulty: 1, traction: 1, manual: false,
+    physics: null, input: null, stepDt: 0, returnSnapshot: null
+  };
+
+  const photo = {
+    active: false, source: null,   // 'replay' | 'garage'
+    side: 0, lift: 0, zoom: 1
   };
 
   const AI_COLORS = ['#3a86ff', '#06d6a0', '#ffd166', '#8338ec', '#fb5607', '#ef476f'];
   const aiCars = [];
 
-  function restartRace() {
+  function restartRace(keepReplay) {
+    // Snapshot everything needed to reproduce this race, and clear old inputs.
+    if (!keepReplay) {
+      replay.frames.length = 0;
+      replay.idx = 0;
+      replay.elapsed = 0;
+      replay.track = settings.track;
+      replay.gridPos = settings.gridPos;
+      replay.difficulty = settings.difficulty;
+      replay.traction = settings.traction;
+      replay.manual = settings.manual;
+      const spec = carSpec(currentCar());
+      replay.physics = {
+        top: CONFIG.MAX_SPEED * spec.top,
+        accel: CONFIG.ACCEL * spec.accel,
+        steer: CONFIG.STEER_SPEED * spec.steer,
+        brake: CONFIG.BRAKE_DECEL * spec.brake,
+        grip: spec.corner,
+        topMult: spec.top
+      };
+    }
+    resetFx();
     const slotCount = CONFIG.AI_COUNT + 1;
     const playerSlot = Math.max(0, Math.min(slotCount - 1, settings.gridPos));
     const pg = gridSlot(playerSlot);
@@ -1731,20 +2826,26 @@
     aiCars.length = 0;
     // Fixed grid: every slot always sits in the same place. Rivals fill the slots you don't use,
     // front to back, and the rival at the front of the grid is the fastest one.
+    // Rivals now draw cars + specs from the dealership roster (cheap at the back, pricey at the front).
+    const roster = CARS.slice().sort((a, b) => a.price - b.price);
     let rivalNo = 0;
     for (let slot = 0; slot < slotCount; slot++) {
       if (slot === playerSlot) continue;
       const g = gridSlot(slot);
       const i = rivalNo++;
       const skill = CONFIG.AI_COUNT - 1 - i;
+      const car = roster[Math.round(((CONFIG.AI_COUNT - 1 - i) / (CONFIG.AI_COUNT - 1)) * (roster.length - 1))];
+      const spec = carSpec(car, true);   // rivals never get the player's tuning
       aiCars.push({
-        name: `RIVAL ${i + 1}`,
-        color: AI_COLORS[i % AI_COLORS.length],
+        name: `${car.name}`,
+        color: car.color,
+        type: car.type === 'truck' ? 'truck' : car.type === 'van' ? 'van' : 'sedan',
         x: g.x,
         targetX: g.x,
         z: g.z,
         speed: 0,
-        maxSpeed: Math.min(CONFIG.MAX_SPEED, CONFIG.MAX_SPEED * (0.72 + (skill / CONFIG.AI_COUNT) * 0.18) * DIFFICULTY[settings.difficulty].aiSpeed),
+        maxSpeed: Math.min(CONFIG.MAX_SPEED, CONFIG.MAX_SPEED * spec.top * (0.72 + (skill / CONFIG.AI_COUNT) * 0.18) * DIFFICULTY[settings.difficulty].aiSpeed),
+        accelMult: spec.accel,
         lap: 1,
         totalProgress: g.z,
         finished: false,
@@ -1766,6 +2867,7 @@
     trafficRun.shake = 0.8;
     trafficRun.spin = 0.7;
     trafficRun.invuln = 1.5;
+    spawnSparks(car.x >= player.x ? 1 : -1, 1.1);
     if (dz < 0) car.speed *= 0.5;          // rival ran into the back of you
     else player.speed *= 0.35;             // you ran into the back of the rival
     const nudge = player.x >= car.x ? 0.2 : -0.2;
@@ -1777,7 +2879,7 @@
       const car = aiCars[i];
       // Accelerate toward target maxSpeed
       if (car.speed < car.maxSpeed) {
-        car.speed = Math.min(car.maxSpeed, car.speed + CONFIG.ACCEL * 0.85 * dt);
+        car.speed = Math.min(car.maxSpeed, car.speed + CONFIG.ACCEL * (car.accelMult || 0.85) * 0.85 * dt);
       }
 
       // Simple overtaking: check if another AI car is close ahead in same lane
@@ -1814,11 +2916,17 @@
   }
 
   function update(dt) {
+    if (replay.active) {
+      if (!stepReplay()) return;   // paused, finished, or the recorded run has ended
+      dt = replay.stepDt;
+    }
     if (race.state === 'setup' || paused) return;
+    if (licenseTest.active) { updateLicense(dt); return; }
     if (trafficRun.active) { updateTrafficRun(dt); return; }
     if (freeDrive.active) { updateFree(dt); return; }
 
     if (race.state === 'countdown') {
+      updateDrivingFx(dt, false, 0, 0);
       race.countdownTimer -= dt;
       if (race.countdownTimer <= 0) {
         race.state = 'racing';
@@ -1827,6 +2935,7 @@
     }
 
     if (race.state === 'finished') {
+      updateDrivingFx(dt, false, 0, 0);
       if (race.finishSplashTimer > 0) {
         race.finishSplashTimer -= dt;
       }
@@ -1844,9 +2953,18 @@
     const playerSegment = findSegment(player.z);
     const speedPercent = player.speed / CONFIG.MAX_SPEED;
 
+    // Record this frame's inputs (plus dt and gear) so the last race can be replayed.
+    if (!replay.active && replay.frames.length < 40000) {
+      replay.frames.push({
+        dt, t: race.totalTime,
+        up: input.up, down: input.down, left: input.left, right: input.right, brake: input.brake,
+        gear: player.gear
+      });
+    }
+
     // Gearbox (auto shifts by speed; manual uses Q/E)
-    if (!settings.manual) {
-      while (player.gear < 6 && player.speed > GEAR_TOPS[player.gear - 1] * 0.96) player.gear++;
+    if (!settings.manual && !replay.active) {
+      while (player.gear < 6 && player.speed > carGearTop(player.gear - 1) * 0.96) player.gear++;
       while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
     }
 
@@ -1854,11 +2972,11 @@
     if (input.up) {
       const g = player.gear;
       const mult = 1.8 - 0.25 * (g - 1);
-      const limiter = 1 - Math.pow(player.speed / GEAR_TOPS[g - 1], 4);
+      const limiter = 1 - Math.pow(player.speed / carGearTop(g - 1), 4);
       const lug = player.speed < gearLow(g) ? 0.5 : 1;
-      player.speed += CONFIG.ACCEL * mult * lug * Math.max(limiter, -0.4) * dt;
+      player.speed += carAccel() * mult * lug * Math.max(limiter, -0.4) * dt;
     } else if (input.down) {
-      player.speed += CONFIG.BRAKE_DECEL * dt;
+      player.speed += carBrakeDecel() * dt;
     } else {
       player.speed += CONFIG.FREE_DECEL * dt;
     }
@@ -1871,7 +2989,8 @@
       player.speed += CONFIG.OFFROAD_DECEL * dt;
     }
 
-    player.speed = Math.max(0, Math.min(player.speed, CONFIG.MAX_SPEED));
+    player.speed = Math.max(0, Math.min(player.speed, carTopSpeed() * (1 + fx.draft * 0.12)));
+    updateDraft(dt);
 
     // Steering
     let steer = 0;
@@ -1879,12 +2998,13 @@
     if (input.right) steer += 1;
     player.steerVisual += (steer - player.steerVisual) * Math.min(1, dt * 10);
     if (trafficRun.spin > 0) player.steerVisual = Math.sin(trafficRun.spin * 12) * 3;
+    updateDrivingFx(dt, handbrake, steer, speedPercent);
 
-    const dx = dt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
+    const dx = dt * carSteerSpeed() * speedPercent * (handbrake ? 1.5 : 1);
     player.x += steer * dx;
 
     // Centrifugal force pushing outward on curves
-    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1));
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1) / carCornerGrip());
     player.x = Math.max(-2.2, Math.min(2.2, player.x));
 
     // Advance along track
@@ -1899,7 +3019,7 @@
       race.lapTime = 0;
       player.lap += 1;
 
-      if (player.lap > CONFIG.TOTAL_LAPS) {
+      if (player.lap > CONFIG.TOTAL_LAPS && !replay.active) {
         race.state = 'finished';
         race.finishSplashTimer = 1.6;
 
@@ -1916,6 +3036,14 @@
         }
         standings.sort((a, b) => a.time - b.time);
         race.results = standings;
+        race.prize = awardRaceCredits(standings.findIndex((r) => r.isPlayer) + 1);
+        finishCareerEvent();   // no-op unless this race was a career event
+        // Best lap per track, saved with the rest of the save file.
+        const tKey = TRACKS[settings.track].name;
+        if (race.bestLap !== null && (!SAVE.bestLaps[tKey] || race.bestLap < SAVE.bestLaps[tKey])) {
+          SAVE.bestLaps[tKey] = race.bestLap;
+          saveSave();
+        }
         return;
       }
     }
@@ -1935,9 +3063,14 @@
       }
       let dz = car.z - (player.z + CONFIG.HIT_Z);
       if (dz > trackLength / 2) dz -= trackLength; else if (dz < -trackLength / 2) dz += trackLength;
+      const lateralGap = Math.abs(car.x - player.x);
       const crossed = car.prevHz !== undefined && car.prevHz * dz < 0 && Math.abs(car.prevHz) < 3000;
-      if ((Math.abs(dz) < CONFIG.HIT_HALF_DEPTH || crossed) && Math.abs(car.x - player.x) < CONFIG.HIT_HALF_WIDTH && trafficRun.invuln <= 0) {
+      if ((Math.abs(dz) < CONFIG.HIT_HALF_DEPTH || crossed) && lateralGap < CONFIG.HIT_HALF_WIDTH && trafficRun.invuln <= 0) {
         raceCrash(car, dz);
+      } else if (Math.abs(dz) < 520 && lateralGap < CONFIG.HIT_HALF_WIDTH + 0.09 && trafficRun.invuln <= 0 && fx.scrapeCd <= 0) {
+        spawnSparks(car.x >= player.x ? 1 : -1, 0.45);
+        addScrapeShake();
+        fx.scrapeCd = 0.16;
       }
       car.prevHz = dz;
     }
@@ -2043,14 +3176,27 @@
       if (car.z < player.z - 8000 || car.z > player.z + 80000) {
         respawnTraffic(car, player.z + 6000 + Math.random() * 16000);
       }
-      const dz = car.z - player.z;
-      if (Math.abs(dz) < 200 && Math.abs(car.x - player.x) < 0.3) {
-        player.speed *= 0.7;
-        car.speed *= 0.85;
-        const nudge = player.x >= car.x ? 0.18 : -0.18;
+      // Same collision system as Quick Race / Traffic Run (HIT_Z hitbox + grace frames).
+      const dz = car.z - (player.z + CONFIG.HIT_Z);
+      const hitW = CONFIG.HIT_HALF_WIDTH + (car.type === 'truck' ? 0.02 : car.type === 'van' ? 0.01 : 0);
+      const lateralGap = Math.abs(car.x - player.x);
+      const crossed = car.prevDz !== undefined && car.prevDz * dz < 0 && Math.abs(car.prevDz) < 3000;
+      if ((Math.abs(dz) < CONFIG.HIT_HALF_DEPTH || crossed) && lateralGap < hitW && trafficRun.invuln <= 0) {
+        // Same crash system as Quick Race / Traffic Run: shake, spin, grace, speed scrub.
+        trafficRun.shake = 0.8;
+        trafficRun.spin = 0.7;
+        trafficRun.invuln = 1.5;
+        spawnSparks(car.x >= player.x ? 1 : -1, 1.1);
+        if (dz < 0) car.speed *= 0.5;
+        else player.speed *= 0.35;
+        const nudge = player.x >= car.x ? 0.2 : -0.2;
         player.x = Math.max(-2.0, Math.min(2.0, player.x + nudge));
-        car.x = Math.max(-0.8, Math.min(0.8, car.x - nudge * 0.8));
+      } else if (Math.abs(dz) < 520 && lateralGap < hitW + 0.09 && trafficRun.invuln <= 0 && fx.scrapeCd <= 0) {
+        spawnSparks(car.x >= player.x ? 1 : -1, 0.45);
+        addScrapeShake();
+        fx.scrapeCd = 0.16;
       }
+      car.prevDz = dz;
     }
   }
 
@@ -2058,24 +3204,28 @@
     freeDrive.time += dt;
     ensureRoad();
     fdPalette();
+    // Decay the shared crash-grace timers so free roam collisions can retrigger.
+    trafficRun.shake = Math.max(0, trafficRun.shake - dt * 3);
+    trafficRun.spin = Math.max(0, trafficRun.spin - dt * 2);
+    trafficRun.invuln = Math.max(0, trafficRun.invuln - dt);
 
     const input = getInput();
     const playerSegment = findSegment(player.z);
     const speedPercent = player.speed / CONFIG.MAX_SPEED;
 
     if (!settings.manual) {
-      while (player.gear < 6 && player.speed > GEAR_TOPS[player.gear - 1] * 0.96) player.gear++;
+      while (player.gear < 6 && player.speed > carGearTop(player.gear - 1) * 0.96) player.gear++;
       while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
     }
 
     if (input.up) {
       const g = player.gear;
       const mult = 1.8 - 0.25 * (g - 1);
-      const limiter = 1 - Math.pow(player.speed / GEAR_TOPS[g - 1], 4);
+      const limiter = 1 - Math.pow(player.speed / carGearTop(g - 1), 4);
       const lug = player.speed < gearLow(g) ? 0.5 : 1;
-      player.speed += CONFIG.ACCEL * mult * lug * Math.max(limiter, -0.4) * dt;
+      player.speed += carAccel() * mult * lug * Math.max(limiter, -0.4) * dt;
     } else if (input.down) {
-      player.speed += CONFIG.BRAKE_DECEL * dt;
+      player.speed += carBrakeDecel() * dt;
     } else {
       player.speed += CONFIG.FREE_DECEL * dt;
     }
@@ -2084,15 +3234,17 @@
     if (Math.abs(player.x) > 1.0 && player.speed > CONFIG.OFFROAD_MAX_SPEED) {
       player.speed += CONFIG.OFFROAD_DECEL * dt;
     }
-    player.speed = Math.max(0, Math.min(player.speed, CONFIG.MAX_SPEED));
+    player.speed = Math.max(0, Math.min(player.speed, carTopSpeed() * (1 + fx.draft * 0.12)));
+    updateDraft(dt);
 
     let steer = 0;
     if (input.left) steer -= 1;
     if (input.right) steer += 1;
     player.steerVisual += (steer - player.steerVisual) * Math.min(1, dt * 10);
-    const dx = dt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
+    updateDrivingFx(dt, handbrake, steer, speedPercent);
+    const dx = dt * carSteerSpeed() * speedPercent * (handbrake ? 1.5 : 1);
     player.x += steer * dx;
-    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1));
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1) / carCornerGrip());
     player.x = Math.max(-2.2, Math.min(2.2, player.x));
 
     const step = player.speed * dt;
@@ -2118,6 +3270,7 @@
 
   function startFreeDrive() {
     freeDrive.active = true;
+    resetFx();
     trafficRun.shake = 0; trafficRun.spin = 0; trafficRun.invuln = 0;
     freeDrive.traffic = fdRow.value === 1;
     freeDrive.distance = 0;
@@ -2227,6 +3380,7 @@
 
   function startTrafficRun() {
     trafficRun.active = true;
+    resetFx();
     trafficRun.over = false;
     trafficRun.finalCrash = false;
     trafficRun.score = 0;
@@ -2290,8 +3444,9 @@
 
     const earned = Math.floor(trafficRun.score / 100);
     trafficRun.creditsEarned = earned;
-    credits += earned;
-    saveCredits();
+    SAVE.credits += earned;
+    saveSave();
+    if (typeof refreshDealership === 'function') refreshDealership();
 
     trafficRun.breakdown = {
       'Distance': Math.floor(trafficRun.distance / FD.U_PER_KM * 10) / 10 + ' km',
@@ -2326,6 +3481,7 @@
     trafficRun.shake = 1;
     trafficRun.spin = 0.8;
     trafficRun.invuln = 1.5;
+    spawnSparks(Math.random() < 0.5 ? -1 : 1, 1.3);
     player.speed *= 0.35;
     trafficRun.combo = 1;
     trafficRun.comboTimer = 0;
@@ -2339,7 +3495,7 @@
   }
 
   function updateTrafficRun(dt) {
-    if (trafficRun.over) return;
+    if (trafficRun.over) { updateDrivingFx(dt, false, 0, 0); return; }
 
     let effectiveDt = dt;
     if (trafficRun.slowmo > 0) {
@@ -2362,18 +3518,18 @@
     const speedPercent = player.speed / CONFIG.MAX_SPEED;
 
     if (!settings.manual) {
-      while (player.gear < 6 && player.speed > GEAR_TOPS[player.gear - 1] * 0.96) player.gear++;
+      while (player.gear < 6 && player.speed > carGearTop(player.gear - 1) * 0.96) player.gear++;
       while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
     }
 
     if (input.up) {
       const g = player.gear;
       const mult = 1.8 - 0.25 * (g - 1);
-      const limiter = 1 - Math.pow(player.speed / GEAR_TOPS[g - 1], 4);
+      const limiter = 1 - Math.pow(player.speed / carGearTop(g - 1), 4);
       const lug = player.speed < gearLow(g) ? 0.5 : 1;
-      player.speed += CONFIG.ACCEL * mult * lug * Math.max(limiter, -0.4) * effectiveDt;
+      player.speed += carAccel() * mult * lug * Math.max(limiter, -0.4) * effectiveDt;
     } else if (input.down) {
-      player.speed += CONFIG.BRAKE_DECEL * effectiveDt;
+      player.speed += carBrakeDecel() * effectiveDt;
       if (speedPercent > 0.5) crashTrafficRun(true);
     } else {
       player.speed += CONFIG.FREE_DECEL * effectiveDt;
@@ -2383,17 +3539,19 @@
     if (Math.abs(player.x) > 1.0 && player.speed > CONFIG.OFFROAD_MAX_SPEED) {
       player.speed += CONFIG.OFFROAD_DECEL * effectiveDt;
     }
-    player.speed = Math.max(0, Math.min(player.speed, CONFIG.MAX_SPEED));
+    player.speed = Math.max(0, Math.min(player.speed, carTopSpeed() * (1 + fx.draft * 0.12)));
+    updateDraft(effectiveDt);
 
     let steer = 0;
     if (input.left) steer -= 1;
     if (input.right) steer += 1;
     player.steerVisual += (steer - player.steerVisual) * Math.min(1, effectiveDt * 10);
     if (trafficRun.spin > 0) player.steerVisual = Math.sin(trafficRun.spin * 12) * 3;
+    updateDrivingFx(effectiveDt, handbrake, steer, speedPercent);
 
-    const dx = effectiveDt * CONFIG.STEER_SPEED * speedPercent * (handbrake ? 1.5 : 1);
+    const dx = effectiveDt * carSteerSpeed() * speedPercent * (handbrake ? 1.5 : 1);
     player.x += steer * dx;
-    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1));
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1) / carCornerGrip());
     player.x = Math.max(-2.2, Math.min(2.2, player.x));
 
     const step = player.speed * effectiveDt;
@@ -2453,6 +3611,11 @@
         crashTrafficRun(false);
         car.prevDz = dz;
         continue;
+      }
+      if (Math.abs(dz) < 520 && lateralGap < hitW + 0.09 && fx.scrapeCd <= 0) {
+        spawnSparks(car.x >= player.x ? 1 : -1, 0.45);
+        addScrapeShake();
+        fx.scrapeCd = 0.16;
       }
 
       if (!car.passed && car.speed > 0 && dz < 0 && car.prevDz !== undefined && lateralGap < 0.55) {
@@ -2605,14 +3768,14 @@
 
   // ---- WHEEL MENU (ported from wheel-menu-demo.html) ----
   const WHEEL_ITEMS = [
-    { n: 'ARCADE MODE',    d: 'Pick a zone and a circuit, then race three laps against six rivals.', ok: 1, p: 'road', c: ['#7ec8e3','#2e8b57','#585858'] },
+    { n: 'RACE',          d: 'Pick a zone and a circuit, then race three laps against six rivals.', ok: 1, p: 'road', c: ['#7ec8e3','#2e8b57','#585858'] },
     { n: 'FREE DRIVE',     d: 'An endless road that changes zone as you go, with a full day and night cycle.', ok: 1, p: 'road', c: ['#f4a259','#c98b4a','#5b5550'] },
     { n: 'TRAFFIC RUN',    d: 'Weave through highway traffic. Close passes build your combo multiplier.', ok: 1, p: 'road', c: ['#3d5a80','#27384a','#3a3f47'] },
-    { n: 'CAREER MODE',    d: 'Work through events across five zones to unlock new regions and prize cars.', ok: 0, p: 'road', c: ['#9ad1d4','#3e7c59','#555'] },
-    { n: 'LICENSE TESTS',  d: 'Short driving tests. Earn bronze, silver and gold medals.', ok: 0, p: 'road', c: ['#cdb4db','#6a994e','#555'] },
-    { n: 'DEALERSHIP',     d: 'Browse cars from three manufacturers and buy your next ride.', ok: 0, p: 'car', c: [] },
-    { n: 'TUNING SHOP',    d: 'Upgrade engine, tyres, brakes, suspension and weight.', ok: 0, p: 'car', c: [] },
-    { n: 'GARAGE',         d: 'Choose which of your cars to race with.', ok: 0, p: 'car', c: [] },
+    { n: 'CAREER MODE',    d: 'Work through events across five zones to unlock new regions and prize cars.', ok: 1, p: 'road', c: ['#9ad1d4','#3e7c59','#555'] },
+    { n: 'LICENSE TESTS',  d: 'Short driving tests. Earn bronze, silver and gold medals.', ok: 1, p: 'road', c: ['#cdb4db','#6a994e','#555'] },
+    { n: 'DEALERSHIP',     d: 'Browse cars from three manufacturers and buy your next ride.', ok: 1, p: 'car', c: [] },
+    { n: 'TUNING SHOP',    d: 'Upgrade engine, tyres, brakes, suspension, weight and turbo.', ok: 1, p: 'car', c: [] },
+    { n: 'GARAGE',         d: 'Choose which of your cars to race with.', ok: 1, p: 'car', c: [] },
     { n: 'PHOTO MODE',     d: 'Frame a shot of your car and save it as an image.', ok: 0, p: 'car', c: [] },
     { n: 'OPTIONS',        d: 'Difficulty, traction assist, transmission and more.', ok: 1, p: 'opt', c: [] }
   ];
@@ -2953,9 +4116,14 @@
     wheel.dir = 0;
     wheel.tl = 0;
     const it = WHEEL_ITEMS[wheel.target];
-    if (it.n === 'ARCADE MODE') showScreen('scr-arcade');
+    if (it.n === 'RACE' || it.n === 'QUICK RACE' || it.n === 'ARCADE MODE') showScreen('scr-arcade');
     else if (it.n === 'FREE DRIVE') showScreen('scr-freeroam');
     else if (it.n === 'TRAFFIC RUN') showScreen('scr-traffic');
+    else if (it.n === 'DEALERSHIP') { refreshDealership(); showScreen('scr-dealer'); }
+    else if (it.n === 'TUNING SHOP') { if (SAVE.selected && SAVE.owned.includes(SAVE.selected)) tuneCarId = SAVE.selected; refreshTuning(); showScreen('scr-tuning'); }
+    else if (it.n === 'CAREER MODE') { refreshCareer(); showScreen('scr-career'); }
+    else if (it.n === 'LICENSE TESTS') { refreshLicense(); showScreen('scr-license'); }
+    else if (it.n === 'GARAGE') { refreshGarage(); showScreen('scr-garage'); }
     else if (it.n === 'OPTIONS') showScreen('scr-options');
   }
   function wheelTick(dt) {
@@ -3031,6 +4199,7 @@
     }
     if (p.x >= WHEEL_PX && p.x <= WHEEL_PX + WHEEL_PW && p.y >= WHEEL_PY && p.y <= WHEEL_PY + WHEEL_PH) wheelOpen();
   });
+  canvas.addEventListener('pointercancel', () => { wheelDrag = null; });
 
   function closeToWheel() {
     // Already on the wheel with nothing to close: don't restart the animation.
@@ -3146,6 +4315,8 @@
     settings.traction = arcade.traction;
     settings.gridPos = arcade.grid;
     try { localStorage.setItem('gc-grid-pos', String(arcade.grid)); } catch (e) {}
+    race.eventId = null;
+    race.origin = 'quick';
     loadTrack(arcade.track);
     showScreen(null);
     restartRace();
@@ -3159,7 +4330,124 @@
   makeRow(optionRows, 'TRACTION ASSIST', () => settings.traction, (v) => { settings.traction = v; }, TRACTION.map((t) => t.name));
   makeRow(optionRows, 'TRANSMISSION', () => settings.manual ? 1 : 0, (v) => { settings.manual = v === 1; }, ['AUTOMATIC', 'MANUAL']);
   makeRow(optionRows, 'DARK MODE', () => settings.dark ? 1 : 0, (v) => { settings.dark = v === 1; applyTheme(); }, ['OFF', 'ON']);
+  makeRow(optionRows, 'TOUCH CONTROLS', () => settings.touch ? 1 : 0, (v) => {
+    settings.touch = v === 1;
+    try { localStorage.setItem('gc-touch-controls', settings.touch ? '1' : '0'); } catch (e) {}
+  }, ['OFF', 'ON']);
   applyTheme();
+  // Reset Save button (wheel-rows holds plain rows; a wide wheel-btn fits better for this)
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'wheel-btn';
+  resetBtn.textContent = 'RESET SAVE';
+  resetBtn.style.marginTop = '14px';
+  let resetArmed = false, resetTimer = null;
+  resetBtn.addEventListener('click', () => {
+    // Two clicks to confirm (window.confirm is silently blocked in some embedded pages)
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = 'CLICK AGAIN TO DELETE SAVE';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { resetArmed = false; resetBtn.textContent = 'RESET SAVE'; }, 4000);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    resetBtn.textContent = 'RESET SAVE';
+    resetSave();
+    dealerSel = 0;
+    updatePlayerCarVisual();
+    toast('SAVE RESET - CR. 12,000');
+  });
+  optionRows.appendChild(resetBtn);
+
+  // ---- On-screen touch controls ----
+  const touchControlsEl = $('touchControls');
+  const tcShiftEl = $('tcShift');
+  const tcPauseEl = $('tcPause');
+  const tcHoldBtns = {
+    left: $('tcLeft'),
+    right: $('tcRight'),
+    accel: $('tcAccel'),
+    brake: $('tcBrake')
+  };
+
+  // One pointer per button keeps multi-touch working: steer with one thumb while holding gas with the other.
+  function bindTouchHold(el, key) {
+    if (!el) return;
+    const press = (e) => {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      touchInput[key] = true;
+      el.classList.add('on');
+      if (e.pointerId !== undefined && el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    };
+    const release = (e) => {
+      if (e && e.cancelable) e.preventDefault();
+      touchInput[key] = false;
+      el.classList.remove('on');
+    };
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', release);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  bindTouchHold(tcHoldBtns.left, 'left');
+  bindTouchHold(tcHoldBtns.right, 'right');
+  bindTouchHold(tcHoldBtns.accel, 'accel');
+  bindTouchHold(tcHoldBtns.brake, 'brake');
+
+  function bindTouchTap(el, fn) {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      fn();
+    });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  function touchShift(d) {
+    if (!settings.manual || paused || race.state !== 'racing') return;
+    if (licenseTest.active && licenseTest.state !== 'running') return;
+    if (d > 0 && player.gear < 6) player.gear++;
+    else if (d < 0 && player.gear > 1) player.gear--;
+  }
+
+  function touchPauseToggle() {
+    if (wheel.active || currentScreen) return;
+    if (freeDrive.active) { if (paused) resumeFree(); else pauseFree(); return; }
+    if (race.state === 'racing' || race.state === 'countdown') paused = !paused;
+  }
+
+  bindTouchTap($('tcShiftUp'), () => touchShift(1));
+  bindTouchTap($('tcShiftDown'), () => touchShift(-1));
+  bindTouchTap(tcPauseEl, touchPauseToggle);
+
+  function touchDrivingNow() {
+    if (wheel.active || photo.active || replay.active || currentScreen) return false;
+    if (licenseTest.active) return licenseTest.state === 'running' || licenseTest.state === 'countdown';
+    if (trafficRun.active) return !trafficRun.over;
+    if (freeDrive.active) return true;
+    return race.state === 'racing' || race.state === 'countdown';
+  }
+
+  function updateTouchControls() {
+    const show = !!settings.touch && touchDrivingNow();
+    touchControlsEl.classList.toggle('hidden', !show);
+    if (!show) {
+      // Never leave an input latched when the controls disappear.
+      if (touchInput.left || touchInput.right || touchInput.accel || touchInput.brake) {
+        touchInput.left = touchInput.right = touchInput.accel = touchInput.brake = false;
+        for (const k in tcHoldBtns) if (tcHoldBtns[k]) tcHoldBtns[k].classList.remove('on');
+      }
+      return;
+    }
+    tcShiftEl.classList.toggle('hidden', !settings.manual);
+    tcPauseEl.textContent = paused ? '\u25B6' : '\u275A\u275A';
+  }
 
   // ---- Free drive setup + pause ----
   makeRow($('freeRows'), 'TRAFFIC', () => fdRow.value, (v) => { fdRow.value = v; }, ['OFF', 'ON']);
@@ -3202,9 +4490,959 @@
     b.addEventListener('click', closeToWheel);
   });
 
-  // ---- Finish bar ----
-  $('btnRestart').addEventListener('click', () => restartRace());
-  $('btnContinue').addEventListener('click', () => quitToMenu());
+  // ---- Dealership ----
+  const dealerCtx = $('dealerCanvas').getContext('2d');
+  let dealerSel = CARS.findIndex((c) => c.price <= SAVE.credits);
+  if (dealerSel < 0) dealerSel = 0;
+  let dealerRot = 0;              // rotating showroom view angle
+  let dealerLast = performance.now();
+
+  function refreshDealership() {
+    const list = $('dealerList');
+    const keepScroll = list.scrollTop;
+    list.innerHTML = '';
+    for (const mk of MAKERS) {
+      const h = document.createElement('div');
+      h.className = 'dealer-mk';
+      h.textContent = mk.name;
+      list.appendChild(h);
+      for (const car of CARS.filter((c) => c.maker === mk.id)) {
+        const b = document.createElement('button');
+        const owned = SAVE.owned.includes(car.id);
+        b.className = 'dealer-car' + (car === CARS[dealerSel] ? ' sel' : '') + (owned ? ' owned' : '');
+        b.innerHTML = `<span>${car.name}</span><span class="price">${owned ? 'OWNED' : 'Cr. ' + car.price.toLocaleString()}</span>`;
+        b.addEventListener('click', () => { dealerSel = CARS.indexOf(car); refreshDealership(); });
+        list.appendChild(b);
+      }
+    }
+    list.scrollTop = keepScroll;
+    const car = CARS[dealerSel];
+    $('dealerWallet').textContent = `CREDITS: Cr. ${SAVE.credits.toLocaleString()}`;
+    const buy = $('btnBuy');
+    buy.disabled = SAVE.owned.includes(car.id) || SAVE.credits < car.price;
+    buy.textContent = SAVE.owned.includes(car.id) ? 'OWNED' : 'BUY';
+    // Spec sheet bars
+    const specs = $('specRows');
+    specs.innerHTML = '';
+    [['POWER', 'power'], ['WEIGHT', 'weight'], ['HANDLING', 'handling'], ['GRIP', 'grip']].forEach(([lab, key]) => {
+      const row = document.createElement('div');
+      row.className = 'spec-row';
+      row.innerHTML = `<label>${lab}</label><div class="spec-bar"><i style="width:${car[key]}%"></i></div>`;
+      specs.appendChild(row);
+    });
+  }
+
+  // Rotating showroom: same shape as the in-race car, seen from behind, spun slowly by
+  // skewing x with the rotation angle (cheap fake 3D turntable).
+  function drawDealerCar() {
+    const c = dealerCtx;
+    const w = 560, h = 280;
+    const now = performance.now();
+    dealerRot += (now - dealerLast) / 1000 * 0.9;   // ~0.9 rad/s
+    dealerLast = now;
+    const car = CARS[dealerSel];
+    c.clearRect(0, 0, w, h);
+    // Floor
+    c.fillStyle = 'rgba(120,134,155,0.25)';
+    c.beginPath();
+    c.ellipse(w / 2, h - 52, 210, 30, 0, 0, Math.PI * 2);
+    c.fill();
+    c.save();
+    c.translate(w / 2, h - 84);
+    c.scale(2.3, 2.3);
+    const skew = Math.sin(dealerRot);
+    c.transform(1, 0, skew * 0.35, 1, 0, 0);
+    // Shadow
+    c.fillStyle = 'rgba(0,0,0,0.45)';
+    c.beginPath();
+    c.ellipse(0, 32, 82, 16, 0, 0, Math.PI * 2);
+    c.fill();
+    // Rear tyres
+    c.fillStyle = '#181818';
+    c.fillRect(-74, 4, 24, 28);
+    c.fillRect(50, 4, 24, 28);
+    // Lower bumper
+    c.fillStyle = '#222222';
+    c.fillRect(-66, 8, 132, 18);
+    // Body
+    c.fillStyle = car.color;
+    c.beginPath();
+    c.moveTo(-68, 10); c.lineTo(-56, -22); c.lineTo(56, -22); c.lineTo(68, 10);
+    c.closePath(); c.fill();
+    // Cabin
+    c.fillStyle = '#1d3557';
+    c.beginPath();
+    c.moveTo(-44, -22); c.lineTo(-32, -44); c.lineTo(32, -44); c.lineTo(44, -22);
+    c.closePath(); c.fill();
+    // Roof highlight
+    c.fillStyle = shade(car.color, 1.18);
+    c.fillRect(-32, -46, 64, 5);
+    // Tail lights
+    c.fillStyle = '#9b1c1c';
+    c.fillRect(-58, -12, 22, 10);
+    c.fillRect(36, -12, 22, 10);
+    c.restore();
+    // Name plate
+    c.fillStyle = settings.dark ? '#eaf1ff' : '#16202e';
+    c.font = '700 20px "Segoe UI",Arial,sans-serif';
+    c.textAlign = 'center';
+    try { c.letterSpacing = '4px'; } catch (e) {}
+    c.fillText(car.name, w / 2, 40);
+    try { c.letterSpacing = '0px'; } catch (e) {}
+  }
+
+  $('btnBuy').addEventListener('click', () => {
+    const car = CARS[dealerSel];
+    if (SAVE.owned.includes(car.id) || SAVE.credits < car.price) return;
+    SAVE.credits -= car.price;
+    SAVE.owned.push(car.id);
+    SAVE.selected = car.id;          // auto-select the new car
+    saveSave();
+    updatePlayerCarVisual();
+    toast(car.name + ' PURCHASED');
+    refreshDealership();
+  });
+
+  refreshDealership();
+
+  // ---- Garage ----
+  function refreshGarage() {
+    const box = $('garageRows');
+    box.innerHTML = '';
+    if (SAVE.owned.length === 0) {
+      $('garageInfo').textContent = 'NO CARS YET - VISIT THE DEALERSHIP. RACES USE A FREE LOANER CAR.';
+      return;
+    }
+    $('garageInfo').textContent = '';
+    for (const id of SAVE.owned) {
+      const car = carById(id);
+      if (!car) continue;
+      const row = document.createElement('div');
+      row.className = 'garage-row' + (SAVE.selected === id ? ' sel' : '');
+      const name = document.createElement('div');
+      name.className = 'gname';
+      name.innerHTML = `<span class="swatch" style="background:${car.color}"></span>${car.name}`;
+      const btn = document.createElement('button');
+      btn.textContent = SAVE.selected === id ? 'SELECTED' : 'SELECT';
+      btn.disabled = SAVE.selected === id;
+      btn.addEventListener('click', () => {
+        SAVE.selected = id;
+        saveSave();
+        updatePlayerCarVisual();
+        refreshGarage();
+      });
+      row.append(name, btn);
+      box.appendChild(row);
+    }
+  }
+
+  refreshGarage();
+
+  // ---- Tuning shop ----
+  let tuneCarId = SAVE.selected;
+  function refreshTuning() {
+    if (!SAVE.owned.length) { tuneCarId = null; }
+    else if (!SAVE.owned.includes(tuneCarId)) tuneCarId = SAVE.owned.includes(SAVE.selected) ? SAVE.selected : SAVE.owned[0];
+    const cars = $('tuneCars');
+    cars.innerHTML = '';
+    if (!SAVE.owned.length) {
+      $('tuneRows').innerHTML = '<div class="tune-empty">NO CARS - BUY ONE FIRST AT THE DEALERSHIP</div>';
+      $('tuneWallet').textContent = `CREDITS: Cr. ${SAVE.credits.toLocaleString()}`;
+      return;
+    }
+    for (const id of SAVE.owned) {
+      const c = carById(id);
+      const b = document.createElement('button');
+      b.className = 'tune-car-btn' + (id === tuneCarId ? ' sel' : '');
+      b.textContent = c.name;
+      b.addEventListener('click', () => { tuneCarId = id; refreshTuning(); });
+      cars.appendChild(b);
+    }
+    const lv = tuneLevels(tuneCarId);
+    const rows = $('tuneRows');
+    rows.innerHTML = '';
+    for (const p of TUNE_PARTS) {
+      const cur = lv[p.key] || 0;
+      const row = document.createElement('div');
+      row.className = 'tune-row';
+      const nm = document.createElement('div');
+      nm.className = 'tname';
+      const statLbl = p.stat === 'braking' ? 'BRAKING' : p.stat.toUpperCase();
+      nm.textContent = `${p.name}  (${statLbl})`;
+      const lvl = document.createElement('div');
+      lvl.className = 'tlv';
+      lvl.innerHTML = cur >= TUNE_MAX ? '<b>MAX</b>' : `<b>LV ${cur}</b> / ${TUNE_MAX}`;
+      const btn = document.createElement('button');
+      if (cur >= TUNE_MAX) {
+        btn.textContent = 'MAXED';
+        btn.disabled = true;
+      } else {
+        const price = p.price[cur];
+        btn.textContent = `${price.toLocaleString()} Cr.`;
+        btn.disabled = SAVE.credits < price;
+        btn.addEventListener('click', () => {
+          if (SAVE.credits < price) return;
+          SAVE.credits -= price;
+          if (!SAVE.tuning[tuneCarId]) SAVE.tuning[tuneCarId] = { engine: 0, tyres: 0, brakes: 0, suspension: 0, weight: 0, turbo: 0 };
+          SAVE.tuning[tuneCarId][p.key] = cur + 1;
+          saveSave();
+          refreshTuning();
+        });
+      }
+      row.append(nm, lvl, btn);
+      rows.appendChild(row);
+    }
+    $('tuneWallet').textContent = `CREDITS: Cr. ${SAVE.credits.toLocaleString()}`;
+  }
+
+  // ---- Career mode ----
+  // 5 zones, 3 events each (one per circuit). Zone i needs C_ZONE_NEED[i] points to unlock.
+  // Each event pays credits; an event's first finish also pays points (P1=3, P2=2, P3=1).
+  // The 3rd event of each zone is its championship, and first P1 there wins the zone prize car.
+  const C_ZONE_NEED = [0, 2, 4, 6, 8];
+  const C_PRIZE_CAR = ['v-falco', 'k-sparviero', 'k-alba', 'o-eclisse', 'o-nova'];
+  const C_EVENT_PTS = [3, 2, 1, 0, 0, 0, 0];
+  function careerZones() {
+    const out = [];
+    for (let z = 0; z < 5; z++) {
+      const tracks = [];
+      for (let i = 0; i < TRACKS.length; i++) if (TRACKS[i].zone === z) tracks.push(i);
+      const events = tracks.slice(0, 3).map((t, i) => ({
+        id: `z${z}e${i}`,
+        track: t,
+        final: i === tracks.slice(0, 3).length - 1
+      }));
+      out.push({ zone: z, name: ZONES[z].name, need: C_ZONE_NEED[z], prize: C_PRIZE_CAR[z], events });
+    }
+    return out;
+  }
+  function careerEventById(id) {
+    for (const z of careerZones()) for (const e of z.events) if (e.id === id) return { zone: z.zone, ev: e };
+    return null;
+  }
+  function careerReward(zoneIdx) {
+    return 1500 + zoneIdx * 800;
+  }
+
+  $('btnRestart').addEventListener('click', () => { race.eventId = null; restartRace(); });
+  $('btnContinue').addEventListener('click', () => { race.eventId = null; returnToSetup(); });
+
+  // =========================================================================
+  // REPLAY + PHOTO MODE
+  // =========================================================================
+  function updateReplayBar() {
+    const pauseBtn = $('btnReplayPause');
+    if (pauseBtn) pauseBtn.textContent = replay.finished ? 'WATCH AGAIN' : replay.paused ? 'RESUME' : 'PAUSE';
+    const camBtn = $('btnReplayCam');
+    if (camBtn) camBtn.textContent = 'CAM: ' + REPLAY_CAMS[replay.camera].name;
+  }
+
+  function cycleReplayCamera() {
+    replay.camera = (replay.camera + 1) % REPLAY_CAMS.length;
+    updateReplayBar();
+  }
+
+  function toggleReplayPause() {
+    if (replay.finished) { restartReplay(); return; }
+    replay.paused = !replay.paused;
+    updateReplayBar();
+  }
+
+  function startReplay() {
+    if (!replay.frames.length) { toast('NO REPLAY YET'); return; }
+    replay.returnSnapshot = {
+      results: race.results.slice(),
+      prize: race.prize,
+      bestLap: race.bestLap,
+      totalTime: race.totalTime,
+      lapTime: race.lapTime,
+      lap: player.lap
+    };
+    replay.active = true;
+    replay.paused = false;
+    replay.finished = false;
+    replay.idx = 0;
+    replay.camera = 0;
+    replay.letterbox = 0;
+    replay.elapsed = 0;
+    replay.input = null;
+    paused = false;
+    carPhysics = replay.physics;
+
+    // Rebuild the exact starting grid for the replayed track.
+    const prevGrid = settings.gridPos;
+    settings.gridPos = replay.gridPos;
+    settings.difficulty = replay.difficulty;
+    settings.traction = replay.traction;
+    loadTrack(replay.track);
+    restartRace(true);
+    settings.gridPos = prevGrid;
+
+    race.state = 'racing';
+    race.countdownTimer = 0;
+    finishbar.classList.add('hidden');
+    showScreen(null);
+    $('replaybar').classList.remove('hidden');
+    $('photobar').classList.add('hidden');
+    updateReplayBar();
+  }
+
+  function restartReplay() {
+    restartRace(true);
+    race.state = 'racing';
+    replay.idx = 0;
+    replay.elapsed = 0;
+    replay.finished = false;
+    replay.paused = false;
+    replay.input = null;
+    updateReplayBar();
+  }
+
+  // Advance one recorded frame of the last race.
+  function stepReplay() {
+    if (replay.paused || replay.finished) return false;
+    const f = replay.frames[replay.idx];
+    if (!f) { replay.finished = true; updateReplayBar(); return false; }
+    replay.idx++;
+    replay.elapsed = f.t + f.dt;
+    replay.stepDt = f.dt;
+    replay.input = { up: f.up, down: f.down, left: f.left, right: f.right, brake: f.brake };
+    player.gear = f.gear;
+    return true;
+  }
+
+  function exitReplay() {
+    carPhysics = null;
+    replay.active = false;
+    replay.paused = false;
+    replay.finished = false;
+    replay.input = null;
+    replay.letterbox = 0;
+    $('replaybar').classList.add('hidden');
+    $('photobar').classList.add('hidden');
+    photo.active = false;
+    photo.source = null;
+    if (replay.returnSnapshot) {
+      race.state = 'finished';
+      race.results = replay.returnSnapshot.results;
+      race.prize = replay.returnSnapshot.prize;
+      race.bestLap = replay.returnSnapshot.bestLap;
+      race.totalTime = replay.returnSnapshot.totalTime;
+      race.lapTime = replay.returnSnapshot.lapTime;
+      player.lap = replay.returnSnapshot.lap;
+      race.finishSplashTimer = 0;
+    }
+    replay.returnSnapshot = null;
+    paused = false;
+    showScreen(null);
+  }
+
+  function startPhoto(source) {
+    if (photo.active) return;
+    photo.active = true;
+    photo.source = source;
+    photo.side = 0;
+    photo.lift = 0;
+    photo.zoom = 1;
+    if (source === 'replay') {
+      replay.paused = true;
+      updateReplayBar();
+    }
+    $('replaybar').classList.add('hidden');
+    $('photobar').classList.remove('hidden');
+    $('photoLabel').textContent = source === 'garage' ? 'GARAGE PHOTO' : 'REPLAY PHOTO';
+    showScreen(null);
+  }
+
+  function exitPhoto() {
+    const src = photo.source;
+    photo.active = false;
+    photo.source = null;
+    photo.side = 0;
+    photo.lift = 0;
+    photo.zoom = 1;
+    $('photobar').classList.add('hidden');
+    if (src === 'replay' && replay.active) {
+      replay.paused = true;
+      paused = false;
+      $('replaybar').classList.remove('hidden');
+      updateReplayBar();
+    } else if (src === 'garage') {
+      refreshGarage();
+      showScreen('scr-garage');
+    }
+  }
+
+  function resetPhotoCam() {
+    photo.side = 0;
+    photo.lift = 0;
+    photo.zoom = 1;
+  }
+
+  function savePhoto() {
+    try {
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      a.download = `gran-circuit-${photo.source || 'photo'}-${stamp}.png`;
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('PHOTO SAVED');
+    } catch (e) {
+      toast('PHOTO SAVE FAILED');
+    }
+  }
+
+  $('btnFinishReplay').addEventListener('click', startReplay);
+  $('btnReplayPause').addEventListener('click', toggleReplayPause);
+  $('btnReplayCam').addEventListener('click', cycleReplayCamera);
+  $('btnReplayPhoto').addEventListener('click', () => startPhoto('replay'));
+  $('btnReplayExit').addEventListener('click', exitReplay);
+  $('btnPhotoSave').addEventListener('click', savePhoto);
+  $('btnPhotoReset').addEventListener('click', resetPhotoCam);
+  $('btnPhotoExit').addEventListener('click', exitPhoto);
+  $('btnGaragePhoto').addEventListener('click', () => startPhoto('garage'));
+
+  // Replay + photo mode keyboard controls (capture so the race handlers don't see these keys)
+  window.addEventListener('keydown', (e) => {
+    if (photo.active) {
+      const c = e.code;
+      const step = e.shiftKey ? 0.12 : 0.06;
+      let used = true;
+      if (c === 'ArrowLeft' || c === 'KeyA') photo.side = Math.max(-0.5, photo.side - step);
+      else if (c === 'ArrowRight' || c === 'KeyD') photo.side = Math.min(0.5, photo.side + step);
+      else if (c === 'ArrowUp' || c === 'KeyW') photo.lift = Math.min(0.7, photo.lift + step);
+      else if (c === 'ArrowDown' || c === 'KeyS') photo.lift = Math.max(-0.5, photo.lift - step);
+      else if (c === 'KeyQ') photo.zoom = Math.max(1, photo.zoom - 0.04);
+      else if (c === 'KeyE') photo.zoom = Math.min(1.5, photo.zoom + 0.04);
+      else if (c === 'Enter') savePhoto();
+      else if (c === 'Escape') exitPhoto();
+      else used = false;
+      if (used) { e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
+    if (replay.active) {
+      const c = e.code;
+      let used = true;
+      if (c === 'KeyC' || c === 'KeyV') cycleReplayCamera();
+      else if (c === 'Space' || c === 'KeyP') toggleReplayPause();
+      else if (c === 'KeyF') startPhoto('replay');
+      else if (c === 'Escape' || c === 'Enter') exitReplay();
+      else used = false;
+      if (used) { e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
+    if (e.code === 'KeyV' && race.state === 'finished' && replay.frames.length) {
+      e.preventDefault();
+      startReplay();
+    }
+  }, true);
+
+  function finishCareerEvent() {
+    if (!race.eventId) return;
+    const found = careerEventById(race.eventId);
+    const pos = race.results.findIndex((r) => r.isPlayer) + 1;
+    race.eventId = null;   // consume so a restart doesn't double-pay
+    if (!found) return;
+    const { zone, ev } = found;
+    SAVE.credits += careerReward(zone);
+    const pts = C_EVENT_PTS[Math.max(0, Math.min(C_EVENT_PTS.length - 1, pos - 1))] || 0;
+    const prevBest = SAVE.career.best[ev.id] || 0;
+    if (pts > prevBest) {                       // only a better finish earns more points
+      SAVE.career.best[ev.id] = pts;
+      SAVE.career.pts += pts - prevBest;
+      if (!SAVE.career.done.includes(ev.id)) SAVE.career.done.push(ev.id);
+    }
+    if (ev.final && pos === 1 && !SAVE.career.prizeWon.includes(ev.id)) {
+      SAVE.career.prizeWon.push(ev.id);
+      const pc = carById(C_PRIZE_CAR[zone]);
+      if (pc && !SAVE.owned.includes(pc.id)) {
+        SAVE.owned.push(pc.id);
+        toast(`${pc.name} WON - CHECK YOUR GARAGE`);
+      }
+    }
+    saveSave();
+  }
+
+  function refreshCareer() {
+    $('careerPoints').innerHTML = `ZONE POINTS <b>${SAVE.career.pts}</b>`;
+    const wrap = $('careerZones');
+    wrap.innerHTML = '';
+    for (const z of careerZones()) {
+      const locked = SAVE.career.pts < z.need;
+      const card = document.createElement('div');
+      card.className = 'career-zone' + (locked ? ' locked' : '');
+      const head = document.createElement('div');
+      head.className = 'career-zone-head';
+      head.innerHTML = `<span class="zname">${z.name}</span>` +
+        `<span class="zneed ${locked ? '' : 'ok'}">${locked ? `NEEDS ${z.need} PTS` : `PRIZE CAR: ${carById(z.prize).name}`}</span>`;
+      card.appendChild(head);
+      const events = document.createElement('div');
+      events.className = 'career-events';
+      for (const e of z.events) {
+        const done = SAVE.career.done.includes(e.id);
+        const b = document.createElement('button');
+        b.className = 'career-ev';
+        b.disabled = locked;
+        const bestPts = SAVE.career.best[e.id] || 0;
+        b.innerHTML = `${TRACKS[e.track].name}${e.final ? ' • CHAMP' : ''}` +
+          `<span class="done">${done ? ' ✓' + (bestPts ? ' P' + (4 - bestPts) : '') : ''}</span>`;
+        b.title = `Reward ${careerReward(z.zone).toLocaleString()} Cr.`;
+        b.addEventListener('click', () => {
+          if (locked) return;
+          settings.difficulty = Math.min(2, Math.floor(z.zone / 2)); // zone 0-1 easy, 2-3 normal, 4 hard
+          settings.gridPos = CONFIG.AI_COUNT;
+          loadTrack(e.track);
+          showScreen(null);
+          race.eventId = e.id;
+          race.origin = 'career';
+          restartRace();
+          race.state = 'countdown';
+          race.countdownTimer = 3.5;
+        });
+        events.appendChild(b);
+      }
+      card.appendChild(events);
+      wrap.appendChild(card);
+    }
+  }
+
+  // =========================================================================
+  // LICENSE TESTS: short driving tests, medal thresholds, GT result screen
+  // =========================================================================
+  // Game scale: 12000 units/s = 240 km/h, so 180 units per metre. Courses below are in units.
+  const U_PER_M = 180;
+  const roadLen = (road) => road.reduce((n, r) => n + r[0] + r[1] + r[2], 0) * CONFIG.SEGMENT_LENGTH;
+  // road rows are [enter, hold, leave, curve, hill] in segments. The finish line sits at the end of
+  // the defined road (the extra ramp buildTrack adds afterwards is just run-off).
+  const LICENSE_TESTS = [
+    {
+      id: 'b1', code: 'B-1', name: 'Brake in the Box',
+      desc: 'Accelerate, then brake to a dead stop inside the red stop box.',
+      hint: 'Brake too early or too late and the test is failed.',
+      zone: 0,
+      targets: { gold: 4.8, silver: 5.8, bronze: 7.5 }, limit: 14,
+      stopMinZ: 24000, stopMaxZ: 28000,
+      trackDef: { zone: 0, close: 0, road: [[15, 150, 15, 0, 0]] }
+    },
+    {
+      id: 'b2', code: 'B-2', name: 'Hairpin Cornering',
+      desc: 'Brake before the hairpin and keep it on the tarmac all the way to the finish line.',
+      hint: 'Leaving the track for too long means disqualification.',
+      zone: 1,
+      targets: { gold: 6.2, silver: 7.0, bronze: 8.5 }, limit: 16,
+      off: { x: 1.05, t: 0.25, msg: 'Disqualified: left the track' },
+      trackDef: { zone: 1, close: 0, road: [[12, 30, 12, 0, 0], [14, 36, 14, 4.2, 0], [14, 30, 14, -4.2, 0], [12, 40, 12, 0, 0]] }
+    },
+    {
+      id: 'a1', code: 'A-1', name: 'Sector Time Attack',
+      desc: 'Drive through rolling hills and bends and beat the target time.',
+      hint: 'Smooth throttle and braking lines win this one.',
+      zone: 2,
+      targets: { gold: 6.6, silver: 7.4, bronze: 8.9 }, limit: 17,
+      off: { x: 1.15, t: 0.8, msg: 'Disqualified: too long off the track' },
+      trackDef: { zone: 2, close: 0, road: [[15, 36, 15, 3.2, 15], [15, 36, 15, -4.8, -15], [15, 40, 15, 5.6, 20], [15, 30, 15, 0, -20]] }
+    },
+    {
+      id: 'a2', code: 'A-2', name: 'High-Speed Overtake',
+      desc: 'Overtake all three rivals on the highway before the finish line without touching them.',
+      hint: 'Any contact means immediate disqualification.',
+      zone: 4,
+      targets: { gold: 5.2, silver: 5.9, bronze: 7.2 }, limit: 14,
+      rivals: [
+        { x: 0.0,  z: 2500, speed: 4600, type: 'sedan', color: '#ffd166' },
+        { x: 0.35, z: 5200, speed: 5000, type: 'van',   color: '#06d6a0' },
+        { x: -0.1, z: 8100, speed: 5400, type: 'sedan', color: '#ef476f' }
+      ],
+      trackDef: { zone: 4, close: 0, road: [[20, 140, 20, 0, 0]] }
+    },
+    {
+      id: 'ib1', code: 'IB-1', name: 'Slalom & Apex Consistency',
+      desc: 'Weave through a series of fast chicanes and keep your line inside the track edges.',
+      hint: 'Stray too far toward the edges and you are disqualified.',
+      zone: 3,
+      targets: { gold: 6.0, silver: 6.7, bronze: 8.0 }, limit: 15,
+      off: { x: 0.75, t: 0.3, msg: 'Disqualified: missed the apex / off line' },
+      trackDef: { zone: 3, close: 0, road: [[10, 15, 10, 0, 0], [8, 22, 8, 5.5, 10], [8, 22, 8, -5.5, -10], [8, 22, 8, 5.5, 10], [8, 22, 8, -5.5, -10], [10, 20, 10, 0, 0]] }
+    }
+  ];
+  LICENSE_TESTS.forEach((t) => { if (t.stopMinZ === undefined) t.finishZ = roadLen(t.trackDef.road); });
+
+  const licenseTest = {
+    active: false,
+    testIdx: 0,
+    state: 'countdown', // 'countdown' | 'running' | 'finished'
+    countdownTimer: 3.0,
+    time: 0,
+    offroadTimer: 0,
+    hasStarted: false,
+    failReason: null,
+    medal: null,
+    passed: false
+  };
+
+  let selectedLicIdx = 0;
+
+  function refreshLicense() {
+    const list = $('licTestList');
+    list.innerHTML = '';
+    LICENSE_TESTS.forEach((t, i) => {
+      const curMedal = SAVE.licenses[t.id];
+      const item = document.createElement('div');
+      item.className = 'lic-item' + (i === selectedLicIdx ? ' sel' : '');
+      item.innerHTML = `<div><span class="lic-code">${t.code}</span><span>${t.name}</span></div>` +
+        `<span class="lic-badge ${curMedal || 'none'}">${(curMedal || '—').toUpperCase()}</span>`;
+      item.addEventListener('click', () => { selectedLicIdx = i; refreshLicense(); });
+      list.appendChild(item);
+    });
+
+    const t = LICENSE_TESTS[selectedLicIdx];
+    $('licCardTitle').innerHTML = `<span class="lic-code">${t.code}</span> ${t.name}`;
+    $('licCardDesc').textContent = `${t.desc} (${t.hint})`;
+    const targetsBox = $('licCardTargets');
+    targetsBox.innerHTML = `
+      <div class="lic-target-row gold"><span>🥇 GOLD</span><span>${t.targets.gold.toFixed(1)}s or faster</span></div>
+      <div class="lic-target-row silver"><span>🥈 SILVER</span><span>${t.targets.silver.toFixed(1)}s or faster</span></div>
+      <div class="lic-target-row bronze"><span>🥉 BRONZE</span><span>${t.targets.bronze.toFixed(1)}s or faster</span></div>
+    `;
+    const curMedal = SAVE.licenses[t.id];
+    if (curMedal) {
+      targetsBox.innerHTML += `<div style="margin-top:6px;font:700 12px monospace;color:${curMedal === 'gold' ? '#ffd166' : curMedal === 'silver' ? '#cbd5e1' : '#e09f67'}">CURRENT BEST MEDAL: ${curMedal.toUpperCase()}</div>`;
+    }
+  }
+
+  function startLicenseTest(idx) {
+    const t = LICENSE_TESTS[idx];
+    resetFx();
+    licenseTest.active = true;
+    licenseCarLock = true;
+    updatePlayerCarVisual();
+    paused = false;
+    licenseTest.testIdx = idx;
+    licenseTest.state = 'countdown';
+    licenseTest.countdownTimer = 3.0;
+    licenseTest.time = 0;
+    licenseTest.offroadTimer = 0;
+    licenseTest.hasStarted = false;
+    licenseTest.failReason = null;
+    licenseTest.medal = null;
+    licenseTest.passed = false;
+
+    player.x = 0;
+    player.z = 0;
+    player.speed = 0;
+    player.gear = 1;
+    player.rpm = 0.2;
+    player.steerVisual = 0;
+    trafficRun.shake = 0;
+    trafficRun.spin = 0;
+    trafficRun.invuln = 0;
+
+    race.state = 'racing';
+
+    buildTrack(t.trackDef);
+    applyPalette(t.trackDef.zone);
+
+    aiCars.length = 0;
+    for (const r of (t.rivals || [])) {
+      aiCars.push({ name: 'RIVAL', color: r.color, x: r.x, targetX: r.x, z: r.z, speed: r.speed, maxSpeed: r.speed, type: r.type, prevDz: undefined });
+    }
+
+    showScreen(null);
+  }
+
+  function exitLicenseTest() {
+    licenseTest.active = false;
+    licenseCarLock = false;
+    updatePlayerCarVisual();
+    aiCars.length = 0;
+    loadTrack(settings.track);
+    race.state = 'setup';
+    refreshLicense();
+    showScreen('scr-license');
+  }
+
+  function completeLicenseTest() {
+    const test = LICENSE_TESTS[licenseTest.testIdx];
+    const t = licenseTest.time;
+    let medal = null;
+    if (t <= test.targets.gold) medal = 'gold';
+    else if (t <= test.targets.silver) medal = 'silver';
+    else if (t <= test.targets.bronze) medal = 'bronze';
+
+    if (medal) {
+      endLicenseTest(true, null, medal);
+    } else {
+      endLicenseTest(false, `Time (${t.toFixed(2)}s) exceeded Bronze target (${test.targets.bronze.toFixed(1)}s)`);
+    }
+  }
+
+  function endLicenseTest(passed, reason, medal) {
+    licenseTest.state = 'finished';
+    licenseTest.passed = passed;
+    licenseTest.failReason = reason || null;
+    licenseTest.medal = medal || null;
+    const test = LICENSE_TESTS[licenseTest.testIdx];
+    if (passed && medal) {
+      const cur = SAVE.licenses[test.id];
+      const ranks = { bronze: 1, silver: 2, gold: 3 };
+      if (!cur || ranks[medal] > (ranks[cur] || 0)) {
+        SAVE.licenses[test.id] = medal;
+        const prize = medal === 'gold' ? 3000 : medal === 'silver' ? 2000 : 1000;
+        SAVE.credits += prize;
+        saveSave();
+        toast(`${medal.toUpperCase()} MEDAL! +${prize.toLocaleString()} Cr.`);
+      }
+    }
+    showLicenseOver();
+  }
+
+  function showLicenseOver() {
+    const test = LICENSE_TESTS[licenseTest.testIdx];
+    const medal = licenseTest.medal;
+    $('licOverTitle').textContent = licenseTest.passed ? 'TEST PASSED' : 'DISQUALIFIED';
+    $('licOverSub').textContent = `${test.code} • ${test.name.toUpperCase()}`;
+    const badge = $('licOverBadge');
+    if (licenseTest.passed && medal) {
+      badge.className = `lic-over-badge ${medal}`;
+      badge.textContent = `★ ${medal.toUpperCase()} MEDAL ★`;
+    } else {
+      badge.className = 'lic-over-badge fail';
+      badge.textContent = '✕ FAILED ✕';
+    }
+    $('licOverTime').textContent = formatTime(licenseTest.time);
+    $('licOverReason').textContent = licenseTest.failReason || '';
+    const targets = $('licOverTargets');
+    targets.innerHTML = `
+      <div class="lic-target-row gold"><span>🥇 GOLD</span><span>${test.targets.gold.toFixed(1)}s</span><span>${licenseTest.time <= test.targets.gold && licenseTest.passed ? '✓' : ''}</span></div>
+      <div class="lic-target-row silver"><span>🥈 SILVER</span><span>${test.targets.silver.toFixed(1)}s</span><span>${licenseTest.time <= test.targets.silver && licenseTest.passed ? '✓' : ''}</span></div>
+      <div class="lic-target-row bronze"><span>🥉 BRONZE</span><span>${test.targets.bronze.toFixed(1)}s</span><span>${licenseTest.time <= test.targets.bronze && licenseTest.passed ? '✓' : ''}</span></div>
+    `;
+    const nextBtn = $('btnLicNext');
+    if (licenseTest.passed && licenseTest.testIdx < LICENSE_TESTS.length - 1) {
+      nextBtn.style.display = '';
+      nextBtn.textContent = 'NEXT TEST';
+    } else {
+      nextBtn.style.display = 'none';
+    }
+    showScreen('scr-licover');
+  }
+
+  function updateLicense(dt) {
+    if (licenseTest.state === 'countdown') {
+      licenseTest.countdownTimer -= dt;
+      if (licenseTest.countdownTimer <= 0) {
+        licenseTest.state = 'running';
+      }
+      return;
+    }
+    if (licenseTest.state !== 'running') return;
+
+    licenseTest.time += dt;
+
+    const test = LICENSE_TESTS[licenseTest.testIdx];
+    const input = getInput();
+    const playerSegment = findSegment(player.z);
+    const speedPercent = player.speed / CONFIG.MAX_SPEED;
+
+    if (!settings.manual) {
+      while (player.gear < 6 && player.speed > carGearTop(player.gear - 1) * 0.96) player.gear++;
+      while (player.gear > 1 && player.speed < gearLow(player.gear) * 0.9) player.gear--;
+    }
+
+    if (input.up) {
+      const g = player.gear;
+      const mult = 1.8 - 0.25 * (g - 1);
+      const limiter = 1 - Math.pow(player.speed / carGearTop(g - 1), 4);
+      const lug = player.speed < gearLow(g) ? 0.5 : 1;
+      player.speed += carAccel() * mult * lug * Math.max(limiter, -0.4) * dt;
+    } else if (input.down) {
+      player.speed += carBrakeDecel() * dt;
+    } else {
+      player.speed += CONFIG.FREE_DECEL * dt;
+    }
+    const handbrake = input.brake && player.speed > 1500;
+    if (handbrake) player.speed += -5000 * dt;
+    if (Math.abs(player.x) > 1.0 && player.speed > CONFIG.OFFROAD_MAX_SPEED) {
+      player.speed += CONFIG.OFFROAD_DECEL * dt;
+    }
+    player.speed = Math.max(0, Math.min(player.speed, carTopSpeed()));
+
+    let steer = 0;
+    if (input.left) steer -= 1;
+    if (input.right) steer += 1;
+    player.steerVisual += (steer - player.steerVisual) * Math.min(1, dt * 10);
+    updateDrivingFx(dt, handbrake, steer, speedPercent);
+    const dx = dt * carSteerSpeed() * speedPercent * (handbrake ? 1.5 : 1);
+    player.x += steer * dx;
+    player.x -= (dx * speedPercent * playerSegment.curve * CONFIG.CENTRIFUGAL * TRACTION[settings.traction].push * (handbrake ? 1.3 : 1) / carCornerGrip());
+    player.x = Math.max(-2.2, Math.min(2.2, player.x));
+
+    const step = player.speed * dt;
+    player.z += step;
+    player.rpm = gearRpm(player.gear, player.speed);
+    player.skyOffset += playerSegment.curve * speedPercent * dt * 0.5;
+
+    if (player.speed > 1000) licenseTest.hasStarted = true;
+
+    // Rules per test
+    if (test.stopMinZ !== undefined) {
+      // Stop-in-the-box test
+      if (licenseTest.hasStarted && player.speed < 40) {
+        if (player.z < test.stopMinZ) { endLicenseTest(false, 'Stopped before the stop box'); return; }
+        if (player.z <= test.stopMaxZ) { completeLicenseTest(); return; }
+        endLicenseTest(false, 'Overshot the stop box');
+        return;
+      }
+      if (player.z > test.stopMaxZ) { endLicenseTest(false, 'Overshot the stop box'); return; }
+    } else {
+      if (test.off && Math.abs(player.x) > test.off.x) {
+        licenseTest.offroadTimer += dt;
+        if (licenseTest.offroadTimer > test.off.t) { endLicenseTest(false, test.off.msg); return; }
+      }
+      if (test.rivals) {
+        for (const car of aiCars) {
+          car.z += car.speed * dt;
+          const dz = car.z - (player.z + CONFIG.HIT_Z);
+          const hitW = CONFIG.HIT_HALF_WIDTH + (car.type === 'van' ? 0.01 : car.type === 'truck' ? 0.02 : 0);
+          const crossed = car.prevDz !== undefined && car.prevDz * dz < 0 && Math.abs(car.prevDz) < 3000;
+          if ((Math.abs(dz) < CONFIG.HIT_HALF_DEPTH || crossed) && Math.abs(car.x - player.x) < hitW) {
+            endLicenseTest(false, 'Disqualified: contact with a rival');
+            return;
+          }
+          car.prevDz = dz;
+        }
+      }
+      if (player.z >= test.finishZ) {
+        if (test.rivals && !aiCars.every((c) => player.z + CONFIG.HIT_Z > c.z)) {
+          endLicenseTest(false, 'You did not overtake every rival');
+          return;
+        }
+        completeLicenseTest();
+        return;
+      }
+    }
+    if (licenseTest.time > test.limit) {
+      endLicenseTest(false, 'Time limit exceeded');
+    }
+  }
+
+  function drawLicenseHUD() {
+    const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${kmh}`, CONFIG.WIDTH - 85, CONFIG.HEIGHT - 46);
+
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('KM/H', CONFIG.WIDTH - 78, CONFIG.HEIGHT - 46);
+
+    drawGearAndTach();
+
+    const test = LICENSE_TESTS[licenseTest.testIdx];
+
+    // Top-left: test title and goal
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(30, 25, 360, 92);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeRect(30, 25, 360, 92);
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 18px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${test.code}  ${test.name.toUpperCase()}`, 44, 52);
+    ctx.fillStyle = '#adb5bd';
+    ctx.font = 'bold 12px sans-serif';
+    // wrap the description onto two lines so it stays inside the box
+    let l1 = '', l2 = '';
+    for (const w of test.desc.split(' ')) {
+      if (!l2 && (l1 + ' ' + w).trim().length <= 52) l1 = (l1 + ' ' + w).trim();
+      else l2 = (l2 + ' ' + w).trim();
+    }
+    if (l2.length > 52) l2 = l2.slice(0, 49) + '...';
+    ctx.fillText(l1, 44, 76);
+    ctx.fillText(l2, 44, 94);
+
+    // Top-right: timer and gold target
+    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillRect(CONFIG.WIDTH - 270, 25, 240, 74);
+    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeRect(CONFIG.WIDTH - 270, 25, 240, 74);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`TIME ${formatTime(licenseTest.time)}`, CONFIG.WIDTH - 46, 56);
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText(`GOLD <= ${test.targets.gold.toFixed(1)}s`, CONFIG.WIDTH - 46, 82);
+
+    // Mid-top banner: stop-box guide (B-1) or distance to the finish line
+    {
+      let label, bg = 'rgba(20, 24, 32, 0.78)', edge = '#3a86ff';
+      if (test.stopMinZ !== undefined) {
+        const inZone = player.z >= test.stopMinZ && player.z <= test.stopMaxZ;
+        const past = player.z > test.stopMaxZ;
+        const dist = Math.max(0, Math.round((test.stopMinZ - player.z) / U_PER_M));
+        label = inZone ? 'IN THE BOX - STOP!' : past ? 'OVERSHOT!' : `BOX IN ${dist} m`;
+        if (inZone) { bg = 'rgba(6, 214, 160, 0.85)'; edge = '#06d6a0'; }
+        else if (past) { bg = 'rgba(239, 35, 60, 0.85)'; edge = '#ef233c'; }
+      } else {
+        label = `FINISH IN ${Math.max(0, Math.round((test.finishZ - player.z) / U_PER_M))} m`;
+        if (test.rivals) {
+          const n = aiCars.filter((c) => player.z + CONFIG.HIT_Z > c.z).length;
+          label += `  |  PASSED ${n}/${aiCars.length}`;
+        }
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(CONFIG.WIDTH / 2 - 160, 25, 320, 44);
+      ctx.strokeStyle = edge;
+      ctx.strokeRect(CONFIG.WIDTH / 2 - 160, 25, 320, 44);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, CONFIG.WIDTH / 2, 53);
+    }
+
+    // Countdown
+    if (licenseTest.state === 'countdown') {
+      const sec = Math.ceil(licenseTest.countdownTimer);
+      const label = sec > 0 ? String(sec) : 'START!';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(0, CONFIG.HEIGHT / 2 - 70, CONFIG.WIDTH, 140);
+      ctx.fillStyle = sec > 0 ? '#ffd166' : '#06d6a0';
+      ctx.font = 'bold 84px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 28);
+    }
+  }
+
+  $('btnStartLicense').addEventListener('click', () => {
+    startLicenseTest(selectedLicIdx);
+  });
+  $('btnLicRetry').addEventListener('click', () => {
+    startLicenseTest(licenseTest.testIdx);
+  });
+  $('btnLicNext').addEventListener('click', () => {
+    if (licenseTest.testIdx < LICENSE_TESTS.length - 1) {
+      startLicenseTest(licenseTest.testIdx + 1);
+    } else {
+      exitLicenseTest();
+    }
+  });
+  $('btnLicMenu').addEventListener('click', () => {
+    exitLicenseTest();
+  });
 
   // ---- Global UI keyboard ----
   window.addEventListener('keydown', (e) => {
@@ -3239,6 +5477,10 @@
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
+    updateTouchControls();
+
+    if (replay.active) replay.letterbox = Math.min(1, replay.letterbox + dt * 2.4);
+
     if (wheel.active) {
       wheelTick(dt);
       finishbar.classList.add('hidden');
@@ -3246,7 +5488,8 @@
       update(dt);
       updateWeather(dt);
       render();
-      finishbar.classList.toggle('hidden', race.state !== 'finished');
+      if (currentScreen === 'scr-dealer') drawDealerCar();
+      finishbar.classList.toggle('hidden', replay.active || photo.active || race.state !== 'finished' || licenseTest.active);
     }
 
     requestAnimationFrame(frame);
