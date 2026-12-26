@@ -1,0 +1,31 @@
+name: Create GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package standalone HTML5 game bundle
+        run: |
+          mkdir -p release-bundle
+          cp index.html wheel-menu-demo.html README.md CHANGELOG.md LICENSE release-bundle/
+          cd release-bundle
+          zip -r "../gran-circuit-4-${GITHUB_REF_NAME}.zip" .
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Gran Circuit 4 ${GITHUB_REF_NAME}"
+          body_path: RELEASES.md
+          generate_release_notes: true
+          files: "gran-circuit-4-${GITHUB_REF_NAME}.zip"

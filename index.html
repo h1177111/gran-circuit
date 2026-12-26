@@ -3,19 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>GRAN CIRCUIT 4 - Prototype</title>
+<title>Gran Circuit 4</title>
+<meta name="description" content="Open-source retro pseudo-3D grand touring racing game with 15 circuits across 5 zones, Career Mode, License Tests, Traffic Run, Free Drive, Dealership, Tuning Shop, and Replay/Photo Mode.">
+<meta property="og:title" content="Gran Circuit 4">
+<meta property="og:description" content="Open-source retro pseudo-3D grand touring racing game with 15 circuits across 5 zones, Career Mode, License Tests, Traffic Run, Free Drive, Dealership, Tuning Shop, and Replay/Photo Mode.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0e14'/%3E%3Cpath d='M12 46L26 18h26l-6 10H31l-4 8h18l-5 10H12z' fill='%23e63946'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%;
     height: 100%;
-    background: #111;
+    background: #080a0f;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     overscroll-behavior: none;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
   }
   canvas {
     width: 100%;
@@ -162,50 +169,178 @@
   }
   .wheel-btn.primary:hover, .wheel-btn.primary:focus-visible { box-shadow: 0 8px 28px rgba(47,111,237,0.35); transform: translateY(-2px); }
 
-  /* ---- Dark mode ---- */
-  html.dark, html.dark body { background: #080b10; }
+  /* ---- Dark motorsport carbon mode (default) ---- */
+  html.dark, html.dark body { background: #07090d; }
   html.dark .screen {
-    background: linear-gradient(160deg, rgba(9,13,19,0.97) 0%, rgba(5,8,12,0.985) 60%, rgba(3,5,8,1) 100%);
+    background: radial-gradient(circle at 50% 25%, rgba(20, 26, 38, 0.92) 0%, rgba(7, 9, 14, 0.97) 75%);
   }
   html.dark .wheel-panel {
-    background: linear-gradient(180deg, #151d28 0%, #0e141d 100%);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.07);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #121722 0%, #0b0e15 100%);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
   }
-  html.dark .wheel-panel-head { border-bottom-color: rgba(255,255,255,0.08); }
-  html.dark .wheel-panel-title { color: #eaf1ff; }
-  html.dark .wheel-panel-sub { color: #5b9dff; }
-  html.dark .wheel-row { background: rgba(255,255,255,0.045); }
-  html.dark .wheel-row:hover { background: rgba(255,255,255,0.075); }
-  html.dark .wheel-row-label { color: #93a1b5; }
+  html.dark .wheel-panel-head { border-bottom-color: rgba(255, 255, 255, 0.09); }
+  html.dark .wheel-panel-title {
+    color: #f4f7fc;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 800;
+    font-size: 38px;
+    letter-spacing: 8px;
+  }
+  html.dark .wheel-panel-sub { color: #e63946; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 5px; }
+  html.dark .wheel-row { background: rgba(255, 255, 255, 0.04); border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05); }
+  html.dark .wheel-row:hover { background: rgba(255, 255, 255, 0.07); }
+  html.dark .wheel-row-label { color: #9aa7bc; font-family: "Barlow Condensed", sans-serif; font-size: 16px; letter-spacing: 2px; }
   html.dark .wheel-sel-btn {
-    background: #1a2330;
-    border-color: rgba(255,255,255,0.12);
-    color: #9aa8bd;
+    background: #171e2b;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #c2cde0;
   }
   html.dark .wheel-sel-btn:hover, html.dark .wheel-sel-btn:focus-visible {
-    border-color: #5b9dff;
-    color: #7db0ff;
-    background: rgba(91,157,255,0.14);
+    border-color: #e63946;
+    color: #ffffff;
+    background: rgba(230, 57, 70, 0.22);
   }
-  html.dark .wheel-sel-val { color: #eaf1ff; background: rgba(255,255,255,0.07); }
+  html.dark .wheel-sel-val {
+    color: #f4f7fc;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+  }
   html.dark .wheel-btn {
-    background: #1a2330;
-    border-color: rgba(255,255,255,0.12);
-    color: #9aa8bd;
+    background: #171e2b;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    color: #c2cde0;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
   }
   html.dark .wheel-btn:hover, html.dark .wheel-btn:focus-visible {
-    border-color: #5b9dff;
-    color: #7db0ff;
-    background: rgba(91,157,255,0.14);
+    border-color: #e63946;
+    color: #ffffff;
+    background: rgba(230, 57, 70, 0.18);
   }
   html.dark .wheel-btn.primary {
-    border-color: #3f7bf0;
-    color: #fff;
-    background: linear-gradient(180deg, #2f6fed 0%, #1d4ec4 100%);
+    border-color: #e63946;
+    color: #ffffff;
+    background: #e63946;
   }
   html.dark .wheel-btn.primary:hover, html.dark .wheel-btn.primary:focus-visible {
-    box-shadow: 0 8px 28px rgba(47,111,237,0.45);
+    background: #ff4757;
+    box-shadow: 0 10px 28px rgba(230, 57, 70, 0.35);
+    transform: translateY(-1px);
   }
+
+  /* ---- Live Attract Title Screen ---- */
+  #scr-title {
+    background:
+      linear-gradient(90deg, rgba(7, 9, 14, 0.86) 0%, rgba(7, 9, 14, 0.44) 48%, rgba(7, 9, 14, 0.08) 100%),
+      linear-gradient(180deg, rgba(7, 9, 14, 0.2) 0%, rgba(7, 9, 14, 0.52) 100%);
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: clamp(28px, 5vw, 56px);
+  }
+  .title-hero {
+    max-width: 580px;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .title-sub {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: #cbd5e1;
+    text-transform: uppercase;
+  }
+  .title-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .title-cta {
+    padding: 15px 34px;
+    min-height: 50px;
+    border-radius: 6px;
+    background: #e63946;
+    color: #ffffff;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+  .title-cta:hover, .title-cta:focus-visible {
+    background: #ff4757;
+    transform: translateY(-1px);
+  }
+  .title-secondary {
+    padding: 13px 22px;
+    min-height: 50px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(11, 14, 21, 0.72);
+    color: #e2e8f0;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+  .title-secondary:hover, .title-secondary:focus-visible {
+    border-color: #ffffff;
+    color: #ffffff;
+  }
+  .title-controls {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #9aa7bc;
+    text-transform: uppercase;
+  }
+
+  /* ---- Compact top-right utility bar ---- */
+  #gameUtilityBar {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .util-btn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: rgba(11, 14, 21, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .util-btn:hover { border-color: #e63946; background: rgba(230, 57, 70, 0.2); }
+  .util-btn.muted { color: #94a3b8; border-color: rgba(255, 255, 255, 0.09); }
 
   /* ---- Race starting-grid picker ---- */
   .arcade-layout { display: flex; gap: 28px; align-items: flex-start; }
@@ -583,9 +718,35 @@
   #toast.hidden { opacity: 0; transform: translate(-50%, -18px); pointer-events: none; }
 </style>
 </head>
-<body>
-<canvas id="gameCanvas" width="1280" height="720"></canvas>
+<body data-state="title">
+<canvas id="gameCanvas" width="1280" height="720" data-testid="game-canvas"></canvas>
 <div id="ui">
+  <!-- COMPACT UTILITY STRIP -->
+  <div id="gameUtilityBar">
+    <button type="button" id="btnUtilMute" class="util-btn" tabindex="-1" aria-label="Toggle engine audio">SFX ON [M]</button>
+    <button type="button" id="btnUtilFs" class="util-btn" tabindex="-1" aria-label="Toggle fullscreen">FULLSCREEN</button>
+  </div>
+
+  <!-- LIVE ATTRACT TITLE SCREEN -->
+  <div class="screen active" id="scr-title">
+    <div class="title-sub">GRAND TOURING SIMULATOR · 15 CIRCUITS · GPL-3.0</div>
+    <div class="title-hero">
+      <svg viewBox="0 0 540 118" width="480" height="105" style="max-width:86vw;height:auto" role="img" aria-label="Gran Circuit 4 emblem">
+        <path d="M8 22 L38 22 L20 96 L0 96 Z" fill="#e63946"/>
+        <path d="M44 22 L56 22 L38 96 L26 96 Z" fill="#ffb703"/>
+        <text x="68" y="64" fill="#ffffff" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="64" letter-spacing="4">GRAN CIRCUIT</text>
+        <text x="458" y="88" fill="#e63946" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-style="italic" font-size="88">4</text>
+        <line x1="68" y1="80" x2="438" y2="80" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+        <text x="68" y="102" fill="#9aa7bc" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" letter-spacing="4">THE REAL BROWSER DRIVING SIMULATOR</text>
+      </svg>
+      <div class="title-actions">
+        <button type="button" class="title-cta" id="btnTitleStart" data-start="true">Start Engine</button>
+        <button type="button" class="title-secondary" id="btnTitleQuickRace">Quick Race</button>
+      </div>
+    </div>
+    <div class="title-controls">WASD / Arrows Drive · Space Handbrake · Q / E Shift · M Mute · P Pause · Esc Menu</div>
+  </div>
+
   <!-- RACE SETUP -->
   <div class="screen" id="scr-arcade">
     <div class="wheel-panel" style="width:min(900px,94vw)">
@@ -933,8 +1094,16 @@
   // =========================================================================
   // SETTINGS, PALETTES, GEARS
   // =========================================================================
-  const settings = { track: 0, difficulty: 1, traction: 1, manual: false, dark: false, gridPos: CONFIG.AI_COUNT, touch: true };
-  try { settings.dark = localStorage.getItem('gc-dark-mode') === '1'; } catch (e) {}
+  const settings = { track: 0, difficulty: 1, traction: 1, manual: false, dark: true, sound: true, gridPos: CONFIG.AI_COUNT, touch: true };
+  try {
+    const savedDark = localStorage.getItem('gc-dark-mode');
+    if (savedDark === '0') settings.dark = false;
+    else if (savedDark === '1') settings.dark = true;
+  } catch (e) {}
+  try {
+    const savedSound = localStorage.getItem('gc-sound');
+    if (savedSound === '0') settings.sound = false;
+  } catch (e) {}
   try {
     const gp = Number(localStorage.getItem('gc-grid-pos'));
     if (Number.isInteger(gp) && gp >= 0 && gp <= CONFIG.AI_COUNT && localStorage.getItem('gc-grid-pos') !== null) settings.gridPos = gp;
@@ -948,6 +1117,146 @@
     else if (savedTouch === '1') settings.touch = true;
   } catch (e) {}
   let paused = false;
+
+  // =========================================================================
+  // PROCEDURAL WEB AUDIO MOTORSPORT SOUND ENGINE
+  // =========================================================================
+  const SFX = (() => {
+    let ac = null, master = null, engOsc1 = null, engOsc2 = null, engFilter = null, engGain = null;
+    let tireGain = null, tireFilter = null;
+    let ready = false;
+    let lastGear = 1;
+    let lastCountSec = -1;
+
+    function unlock() {
+      if (ready) {
+        if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = settings.sound ? 0.22 : 0;
+        master.connect(ac.destination);
+
+        // Continuous dual-oscillator engine synth
+        engOsc1 = ac.createOscillator();
+        engOsc2 = ac.createOscillator();
+        engFilter = ac.createBiquadFilter();
+        engGain = ac.createGain();
+        engOsc1.type = 'sawtooth';
+        engOsc2.type = 'triangle';
+        engOsc1.frequency.value = 65;
+        engOsc2.frequency.value = 130;
+        engFilter.type = 'lowpass';
+        engFilter.frequency.value = 340;
+        engFilter.Q.value = 2.2;
+        engGain.gain.value = 0;
+        engOsc1.connect(engFilter);
+        engOsc2.connect(engFilter);
+        engFilter.connect(engGain);
+        engGain.connect(master);
+        engOsc1.start();
+        engOsc2.start();
+
+        // Filtered white noise for tire screech
+        const bufSize = ac.sampleRate;
+        const noiseBuf = ac.createBuffer(1, bufSize, ac.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const noiseSrc = ac.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        noiseSrc.loop = true;
+        tireFilter = ac.createBiquadFilter();
+        tireFilter.type = 'bandpass';
+        tireFilter.frequency.value = 1400;
+        tireFilter.Q.value = 4.5;
+        tireGain = ac.createGain();
+        tireGain.gain.value = 0;
+        noiseSrc.connect(tireFilter);
+        tireFilter.connect(tireGain);
+        tireGain.connect(master);
+        noiseSrc.start();
+
+        ready = true;
+      } catch (e) {}
+    }
+
+    function tone(freq, dur, type, vol, slideTo) {
+      if (!ready || !settings.sound || !ac) return;
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, now);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(vol || 0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g);
+      g.connect(master);
+      o.start(now);
+      o.stop(now + dur + 0.02);
+    }
+
+    function updateEngine(active, rpm, gear, speedRatio, screeching) {
+      if (!ready || !ac || !engGain) return;
+      const now = ac.currentTime;
+      master.gain.setTargetAtTime(settings.sound ? 0.22 : 0, now, 0.04);
+      if (!active || !settings.sound) {
+        engGain.gain.setTargetAtTime(0, now, 0.08);
+        tireGain.gain.setTargetAtTime(0, now, 0.06);
+        lastGear = gear || 1;
+        return;
+      }
+      if (gear !== lastGear) {
+        if (gear > lastGear) tone(240 + gear * 45, 0.07, 'triangle', 0.12, 130);
+        else tone(190, 0.06, 'sawtooth', 0.09, 260);
+        lastGear = gear;
+      }
+      const baseHz = 52 + gear * 12 + rpm * 155;
+      engOsc1.frequency.setTargetAtTime(baseHz, now, 0.04);
+      engOsc2.frequency.setTargetAtTime(baseHz * 2.01, now, 0.04);
+      engFilter.frequency.setTargetAtTime(260 + rpm * 1150 + speedRatio * 420, now, 0.05);
+      engGain.gain.setTargetAtTime(0.11 + speedRatio * 0.14 + rpm * 0.06, now, 0.05);
+      tireGain.gain.setTargetAtTime(screeching ? 0.09 : 0, now, 0.05);
+    }
+
+    function tickCountdown(timerVal) {
+      if (!ready || !settings.sound) return;
+      const sec = Math.ceil(timerVal);
+      if (sec !== lastCountSec && sec >= 0 && sec <= 3) {
+        lastCountSec = sec;
+        if (sec > 0) tone(440, 0.14, 'square', 0.14);
+        else tone(880, 0.32, 'triangle', 0.22, 920);
+      }
+    }
+
+    return {
+      unlock,
+      updateEngine,
+      tickCountdown,
+      resetCountdown() { lastCountSec = -1; },
+      tick() { tone(520, 0.035, 'triangle', 0.08, 420); },
+      confirm() { tone(580, 0.09, 'triangle', 0.14, 860); },
+      crash() { tone(110, 0.22, 'sawtooth', 0.24, 38); },
+      pass() { tone(660, 0.09, 'sine', 0.11, 980); }
+    };
+  })();
+
+  function syncMuteUI() {
+    const b = document.getElementById('btnUtilMute');
+    if (!b) return;
+    b.textContent = settings.sound ? 'SFX ON [M]' : 'SFX OFF [M]';
+    b.classList.toggle('muted', !settings.sound);
+  }
+  function toggleSound() {
+    settings.sound = !settings.sound;
+    try { localStorage.setItem('gc-sound', settings.sound ? '1' : '0'); } catch (e) {}
+    if (settings.sound) SFX.unlock();
+    syncMuteUI();
+  }
 
   const freeDrive = { active: false, traffic: true, distance: 0, topSpeed: 0, time: 0, night: 0, zoneIdx: 0 };
   const fd = { absBase: 0, lastCurve: 0 };
@@ -1659,6 +1968,10 @@
   const touchInput = { left: false, right: false, accel: false, brake: false };
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
+    SFX.unlock();
+    if (e.code === 'KeyM' && !e.repeat) {
+      toggleSound();
+    }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
     }
@@ -1666,6 +1979,12 @@
   window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
   });
+  function releaseAllInputs() {
+    for (const k of Object.keys(keys)) keys[k] = false;
+    touchInput.left = touchInput.right = touchInput.accel = touchInput.brake = false;
+  }
+  window.addEventListener('blur', releaseAllInputs);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllInputs(); });
 
   // Mobile browser gesture guards: no scroll, pinch-zoom, double-tap zoom or long-press menu on the canvas.
   ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((ev) => {
@@ -2286,9 +2605,11 @@
     } else if (replay.active) {
       drawReplayHUD();
     } else if (race.state === 'setup') {
-      // Attract-mode dim behind the menu UI
-      ctx.fillStyle = 'rgba(5, 8, 14, 0.6)';
-      ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      // Attract-mode dim behind modal menus (keep road vivid during title screen)
+      if (!titleActive) {
+        ctx.fillStyle = 'rgba(5, 8, 14, 0.6)';
+        ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+      }
     } else {
       drawRaceHUD();
       if (paused) drawPause();
@@ -2330,44 +2651,91 @@
 
   function drawGearAndTach() {
     // Gear box (left of the speedometer)
-    const gx = CONFIG.WIDTH - 296, gy = CONFIG.HEIGHT - 90;
+    const gx = CONFIG.WIDTH - 296, gy = CONFIG.HEIGHT - 92;
     const warn = race.state === 'racing' && !paused ? cornerGearWarning() : null;
     const flashing = warn !== null && player.gear > warn;
     const flashOn = flashing && Math.floor(Date.now() / 120) % 2 === 0;
-    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
-    ctx.fillRect(gx, gy, 64, 64);
-    ctx.strokeStyle = flashOn ? '#ff2b2b' : '#3a86ff';
-    ctx.lineWidth = flashing ? 4 : 2;
-    ctx.strokeRect(gx, gy, 64, 64);
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.86)';
+    ctx.fillRect(gx, gy, 66, 66);
+    ctx.strokeStyle = flashOn ? '#ff2b2b' : '#e63946';
+    ctx.lineWidth = flashing ? 3 : 2;
+    ctx.strokeRect(gx, gy, 66, 66);
     if (flashing) {
-      ctx.fillStyle = `rgba(255,43,43,${flashOn ? 0.35 : 0.08})`;
-      ctx.fillRect(gx, gy, 64, 64);
+      ctx.fillStyle = `rgba(230,57,70,${flashOn ? 0.38 : 0.1})`;
+      ctx.fillRect(gx, gy, 66, 66);
     }
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 40px monospace';
+    ctx.font = '800 40px "Barlow Condensed", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(String(player.gear), gx + 32, gy + 44);
-    ctx.fillStyle = '#adb5bd';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(settings.manual ? 'MANUAL' : 'AUTO', gx + 32, gy + 14);
+    ctx.fillText(String(player.gear), gx + 33, gy + 45);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.fillText(settings.manual ? 'MAN' : 'AUTO', gx + 33, gy + 14);
     if (flashing) {
-      ctx.fillStyle = flashOn ? '#ff2b2b' : '#ffb3b3';
-      ctx.font = 'bold 13px monospace';
+      ctx.fillStyle = flashOn ? '#ff4d5a' : '#ffb3b8';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`GEAR ${warn}`, gx + 32, gy + 60);
+      ctx.fillText(`DOWN ${warn}`, gx + 33, gy + 60);
+    }
+
+    // RPM Shift-Light LED Strip (above tachometer)
+    const tx = CONFIG.WIDTH - 296, ty = CONFIG.HEIGHT - 122, tw = 266, th = 14;
+    const redlineBlink = player.rpm > 0.92 && Math.floor(Date.now() / 75) % 2 === 0;
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.86)';
+    ctx.fillRect(tx, ty - 12, tw, 10);
+    const leds = 12;
+    const ledGap = (tw - 16) / leds;
+    for (let i = 0; i < leds; i++) {
+      const f = i / (leds - 1);
+      const on = player.rpm > 0.45 + f * 0.5;
+      const col = f > 0.72 ? (redlineBlink ? '#ffffff' : '#ff2b2b') : f > 0.42 ? '#ffb703' : '#06d6a0';
+      ctx.fillStyle = on ? col : 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.arc(tx + 12 + i * ledGap, ty - 7, 3, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Tachometer bar (above speedometer)
-    const tx = CONFIG.WIDTH - 296, ty = CONFIG.HEIGHT - 112, tw = 266, th = 14;
-    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.86)';
     ctx.fillRect(tx, ty, tw, th + 6);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx, ty, tw, th + 6);
     const blocks = 24, bw = (tw - 8) / blocks;
     const lit = Math.round(player.rpm * blocks);
     for (let i = 0; i < blocks; i++) {
       const f = i / blocks;
-      ctx.fillStyle = i < lit ? (f > 0.82 ? '#ef233c' : f > 0.62 ? '#ffd166' : '#3a86ff') : 'rgba(255,255,255,0.12)';
+      ctx.fillStyle = i < lit ? (f > 0.82 ? '#e63946' : f > 0.62 ? '#ffb703' : '#3a86ff') : 'rgba(255,255,255,0.1)';
       ctx.fillRect(tx + 4 + i * bw, ty + 3, bw - 2, th);
     }
+  }
+
+  function drawStartGantry(timerVal, goText) {
+    const W = CONFIG.WIDTH;
+    const sec = Math.ceil(timerVal);
+    const gw = 340, gh = 78;
+    const gx = (W - gw) / 2, gy = 104;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.92)';
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.strokeStyle = sec > 0 ? '#e63946' : '#06d6a0';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(gx, gy, gw, gh);
+    const litPods = sec <= 0 ? 0 : Math.max(1, Math.min(5, 6 - Math.ceil(timerVal * 1.4)));
+    for (let i = 0; i < 5; i++) {
+      const cx = gx + 42 + i * 64;
+      const cy = gy + 32;
+      const isLit = sec > 0 && i < litPods;
+      ctx.fillStyle = '#07090d';
+      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = sec <= 0 ? '#06d6a0' : (isLit ? '#ff2b2b' : 'rgba(255,255,255,0.08)');
+      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = sec > 0 ? '#ffffff' : '#06d6a0';
+    ctx.font = '800 18px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(sec > 0 ? `START IN ${sec}` : (goText || 'GO!'), W / 2, gy + 69);
+    ctx.restore();
   }
 
   function drawMinimap() {
@@ -2489,63 +2857,58 @@
     if (freeDrive.active) { drawFreeHUD(); return; }
     // Speedometer (bottom-right)
     const kmh = Math.round((player.speed / CONFIG.MAX_SPEED) * 240);
-    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
-    ctx.fillRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
-    ctx.strokeStyle = '#3a86ff';
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.86)';
+    ctx.fillRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 92, 190, 66);
+    ctx.strokeStyle = '#e63946';
     ctx.lineWidth = 2;
-    ctx.strokeRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 90, 190, 64);
+    ctx.strokeRect(CONFIG.WIDTH - 220, CONFIG.HEIGHT - 92, 190, 66);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 34px monospace';
+    ctx.font = '800 44px "Barlow Condensed", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`${kmh}`, CONFIG.WIDTH - 85, CONFIG.HEIGHT - 46);
+    ctx.fillText(`${kmh}`, CONFIG.WIDTH - 84, CONFIG.HEIGHT - 44);
 
-    ctx.fillStyle = '#adb5bd';
-    ctx.font = 'bold 14px sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('KM/H', CONFIG.WIDTH - 78, CONFIG.HEIGHT - 46);
+    ctx.fillText('KM/H', CONFIG.WIDTH - 76, CONFIG.HEIGHT - 44);
 
     drawGearAndTach();
     drawMinimap();
     drawStatusText();
 
     // Position & Lap (top-left)
-    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
+    const posCol = player.position === 1 ? '#ffd166' : player.position === 2 ? '#e2e8f0' : player.position === 3 ? '#f4a261' : '#ffffff';
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.86)';
     ctx.fillRect(30, 25, 210, 74);
-    ctx.strokeStyle = '#3a86ff';
+    ctx.strokeStyle = '#e63946';
     ctx.strokeRect(30, 25, 210, 74);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 28px monospace';
+    ctx.fillStyle = posCol;
+    ctx.font = '800 32px "Barlow Condensed", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`POS ${player.position}/${CONFIG.AI_COUNT + 1}`, 46, 58);
-    ctx.fillStyle = '#adb5bd';
-    ctx.font = 'bold 18px monospace';
+    ctx.fillText(`P${player.position} / ${CONFIG.AI_COUNT + 1}`, 46, 58);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 15px "JetBrains Mono", monospace';
     ctx.fillText(`LAP ${Math.min(player.lap, CONFIG.TOTAL_LAPS)}/${CONFIG.TOTAL_LAPS}`, 46, 86);
 
-    // Lap Times (top-right)
-    ctx.fillStyle = 'rgba(20, 24, 32, 0.78)';
-    ctx.fillRect(CONFIG.WIDTH - 270, 25, 240, 74);
-    ctx.strokeStyle = '#3a86ff';
-    ctx.strokeRect(CONFIG.WIDTH - 270, 25, 240, 74);
+    // Lap Times (top-right, offset below utility bar)
+    ctx.fillStyle = 'rgba(10, 13, 20, 0.86)';
+    ctx.fillRect(CONFIG.WIDTH - 270, 58, 240, 74);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.strokeRect(CONFIG.WIDTH - 270, 58, 240, 74);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px monospace';
+    ctx.font = '700 17px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`TIME ${formatTime(race.lapTime)}`, CONFIG.WIDTH - 46, 56);
-    ctx.fillStyle = '#ffd166';
-    ctx.fillText(`BEST ${formatTime(race.bestLap)}`, CONFIG.WIDTH - 46, 84);
+    ctx.fillText(`TIME ${formatTime(race.lapTime)}`, CONFIG.WIDTH - 46, 89);
+    ctx.fillStyle = '#ffb703';
+    ctx.fillText(`BEST ${formatTime(race.bestLap)}`, CONFIG.WIDTH - 46, 117);
 
-    // Countdown
+    // F1 / GT Start Lights Gantry
     if (race.state === 'countdown') {
-      const sec = Math.ceil(race.countdownTimer);
-      const label = sec > 0 ? String(sec) : 'GO!';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-      ctx.fillRect(0, CONFIG.HEIGHT / 2 - 70, CONFIG.WIDTH, 140);
-      ctx.fillStyle = sec > 0 ? '#ffd166' : '#06d6a0';
-      ctx.font = 'bold 84px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 + 28);
+      SFX.tickCountdown(race.countdownTimer);
+      drawStartGantry(race.countdownTimer, 'GREEN FLAG!');
     }
 
     // Finish Splash & Results Table
@@ -3766,7 +4129,7 @@
     toast._h = setTimeout(() => t.classList.add('hidden'), 1600);
   }
 
-  // ---- WHEEL MENU (ported from wheel-menu-demo.html) ----
+  // ---- WHEEL MENU (motorsport edition) ----
   const WHEEL_ITEMS = [
     { n: 'RACE',          d: 'Pick a zone and a circuit, then race three laps against six rivals.', ok: 1, p: 'road', c: ['#7ec8e3','#2e8b57','#585858'] },
     { n: 'FREE DRIVE',     d: 'An endless road that changes zone as you go, with a full day and night cycle.', ok: 1, p: 'road', c: ['#f4a259','#c98b4a','#5b5550'] },
@@ -3776,12 +4139,12 @@
     { n: 'DEALERSHIP',     d: 'Browse cars from three manufacturers and buy your next ride.', ok: 1, p: 'car', c: [] },
     { n: 'TUNING SHOP',    d: 'Upgrade engine, tyres, brakes, suspension, weight and turbo.', ok: 1, p: 'car', c: [] },
     { n: 'GARAGE',         d: 'Choose which of your cars to race with.', ok: 1, p: 'car', c: [] },
-    { n: 'PHOTO MODE',     d: 'Frame a shot of your car and save it as an image.', ok: 0, p: 'car', c: [] },
-    { n: 'OPTIONS',        d: 'Difficulty, traction assist, transmission and more.', ok: 1, p: 'opt', c: [] }
+    { n: 'PHOTO MODE',     d: 'Frame a studio shot of your current car and save it as a PNG image.', ok: 1, p: 'car', c: [] },
+    { n: 'OPTIONS',        d: 'Difficulty, traction assist, transmission, audio and display theme.', ok: 1, p: 'opt', c: [] }
   ];
 
   const wheel = {
-    active: true,
+    active: false,
     sel: 0,
     target: 0,
     prevIdx: 0,
@@ -3792,11 +4155,13 @@
     shakeT: 0,
     time: 0
   };
+  let titleActive = true;
+  let photoFromWheel = false;
   let wheelHits = [];
   let wheelDrag = null;
   let wheelWheelAt = 0;
 
-  const WHEEL_FONT = '"Segoe UI","Helvetica Neue",Arial,sans-serif';
+  const WHEEL_FONT = '"Barlow Condensed","DM Sans","Segoe UI",sans-serif';
   const WHEEL_N = WHEEL_ITEMS.length;
   const WHEEL_CX = -260;
   const WHEEL_CY = 360;
@@ -3811,14 +4176,14 @@
   const WHEEL_THEMES = {
     light: {
       bgA: '#f3f5f9', bgB: '#d9e0ea',
-      stripe: 'rgba(47,111,237,.06)',
+      stripe: 'rgba(230,57,70,.055)',
       wheelA: '#eef1f6', wheelB: '#dde3ec',
       wheelStroke: '#c7d0dc',
       tick: '120,134,155',
       labelSel: '#16202e', label: '#6b7686',
-      tileSel: '#2f6fed', tile: '#ffffff',
-      tileStrokeSel: '#1f56c4', tileStroke: '#c3cad5',
-      iconSel: '#ffffff', icon: '#2f6fed', iconLocked: '#9aa5b5',
+      tileSel: '#e63946', tile: '#ffffff',
+      tileStrokeSel: '#b91c2c', tileStroke: '#c3cad5',
+      iconSel: '#ffffff', icon: '#e63946', iconLocked: '#9aa5b5',
       lockSel: '#ffffff', lock: '#8a95a6',
       panel: '#ffffff',
       panelTitle: '#16202e', panelDesc: '#5b6676',
@@ -3829,26 +4194,26 @@
       optBg: '#f4f6fa', optLabel: '#4a5568', optPill: '#e1e6ee', optText: '#6b7686'
     },
     dark: {
-      bgA: '#0c1118', bgB: '#161e29',
-      stripe: 'rgba(91,157,255,.055)',
-      wheelA: '#1d2634', wheelB: '#141a24',
-      wheelStroke: '#2b3646',
-      tick: '150,165,190',
-      labelSel: '#eaf1ff', label: '#8794a8',
-      tileSel: '#2f6fed', tile: '#1e2734',
-      tileStrokeSel: '#4f86f7', tileStroke: '#364354',
-      iconSel: '#ffffff', icon: '#5b9dff', iconLocked: '#66748a',
+      bgA: '#080b10', bgB: '#121823',
+      stripe: 'rgba(230,57,70,.06)',
+      wheelA: '#171e2b', wheelB: '#0d1119',
+      wheelStroke: '#283244',
+      tick: '160,175,200',
+      labelSel: '#ffffff', label: '#8694aa',
+      tileSel: '#e63946', tile: '#151b26',
+      tileStrokeSel: '#ff5c6a', tileStroke: '#2b3648',
+      iconSel: '#ffffff', icon: '#e63946', iconLocked: '#66748a',
       lockSel: '#ffffff', lock: '#7d8ba0',
-      panel: '#121821',
-      panelTitle: '#eef3fb', panelDesc: '#9aa8bd',
-      panelBorder: '#2b3646',
-      page: '#6d7a8d', hint: '#8794a8',
-      lockOverlay: 'rgba(14,19,26,.82)', lockColor: '#8b97a8', coming: '#c3ccda',
-      carA: '#1c2532', carB: '#131a24', carTrack: '#3a4759',
-      optBg: '#18212c', optLabel: '#b9c6d8', optPill: '#2a3444', optText: '#8b98ab'
+      panel: '#0f141e',
+      panelTitle: '#f5f8fd', panelDesc: '#9aa8bd',
+      panelBorder: '#263042',
+      page: '#748298', hint: '#8694aa',
+      lockOverlay: 'rgba(11,14,21,.84)', lockColor: '#8b97a8', coming: '#c3ccda',
+      carA: '#18202d', carB: '#0c1017', carTrack: '#364355',
+      optBg: '#121824', optLabel: '#b9c6d8', optPill: '#222b3b', optText: '#8b98ab'
     }
   };
-  let wheelColors = WHEEL_THEMES.light;
+  let wheelColors = WHEEL_THEMES.dark;
 
   function applyTheme() {
     document.documentElement.classList.toggle('dark', !!settings.dark);
@@ -4067,9 +4432,9 @@
       const isSel = i === wheel.target, it = WHEEL_ITEMS[i];
       ctx.textAlign = 'right'; ctx.fillStyle = isSel ? C.labelSel : C.label; ctx.font = (isSel ? '700 ' : '600 ') + (isSel ? 22 : 17) + 'px ' + WHEEL_FONT; wheelLS(3);
       ctx.fillText(it.n, tx - sz / 2 - 18, ty + 7); wheelLS(0);
-      ctx.save(); ctx.shadowColor = 'rgba(30,50,90,.22)'; ctx.shadowBlur = isSel ? 24 : 10; ctx.shadowOffsetY = 6;
-      ctx.fillStyle = isSel ? C.tileSel : C.tile; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .24); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = isSel ? C.tileStrokeSel : C.tileStroke; ctx.lineWidth = 2; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .24); ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; wheelRR(tx - sz / 2, ty - sz / 2 + 5, sz, sz, sz * .22); ctx.fill();
+      ctx.fillStyle = isSel ? C.tileSel : C.tile; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .22); ctx.fill();
+      ctx.strokeStyle = isSel ? C.tileStrokeSel : C.tileStroke; ctx.lineWidth = isSel ? 2.5 : 1.5; wheelRR(tx - sz / 2, ty - sz / 2, sz, sz, sz * .22); ctx.stroke();
       wheelIcon(i, tx, ty, sc * (it.ok ? 1 : .85), isSel ? C.iconSel : (it.ok ? C.icon : C.iconLocked));
       if (!it.ok) wheelLock(tx + sz / 2 - 16, ty + sz / 2 - 16, .5, isSel ? C.lockSel : C.lock);
       ctx.globalAlpha = 1;
@@ -4077,8 +4442,10 @@
     }
     ctx.restore();
 
-    const x = wheelLerp(WHEEL_PX, 0, u), y = wheelLerp(WHEEL_PY, 0, u), w = wheelLerp(WHEEL_PW, W, u), h = wheelLerp(WHEEL_PH, H, u), rad = wheelLerp(28, 0, u);
-    ctx.save(); ctx.shadowColor = 'rgba(30,50,90,.25)'; ctx.shadowBlur = 36 * (1 - u); ctx.shadowOffsetY = 10 * (1 - u); ctx.fillStyle = C.panel; wheelRR(x, y, w, h, rad); ctx.fill(); ctx.restore();
+    const x = wheelLerp(WHEEL_PX, 0, u), y = wheelLerp(WHEEL_PY, 0, u), w = wheelLerp(WHEEL_PW, W, u), h = wheelLerp(WHEEL_PH, H, u), rad = wheelLerp(18, 0, u);
+    ctx.fillStyle = 'rgba(0,0,0,.38)'; wheelRR(x, y + 10 * (1 - u), w, h, rad); ctx.fill();
+    ctx.fillStyle = C.panel; wheelRR(x, y, w, h, rad); ctx.fill();
+    ctx.strokeStyle = C.panelBorder; ctx.lineWidth = 1.5; wheelRR(x, y, w, h, rad); ctx.stroke();
     ctx.save(); wheelRR(x, y, w, h, rad); ctx.clip();
     const e = wheelEase(wheel.pvT);
     if (wheel.pvT < 1) wheelPreviewBody(wheel.prevIdx, x, y, w, h, 1 - e, -(wheel.target > wheel.prevIdx ? 1 : -1) * e * 70 * (w / WHEEL_PW));
@@ -4100,11 +4467,12 @@
   function wheelMove(d) {
     if (wheel.state !== 'menu' || wheel.dir) return;
     const t = wheelClamp(wheel.target + d, 0, WHEEL_N - 1);
-    if (t !== wheel.target) { wheel.prevIdx = wheel.target; wheel.target = t; wheel.pvT = 0; }
+    if (t !== wheel.target) { wheel.prevIdx = wheel.target; wheel.target = t; wheel.pvT = 0; SFX.tick(); }
   }
   function wheelOpen() {
     if (wheel.state !== 'menu' || wheel.dir) return;
     if (!WHEEL_ITEMS[wheel.target].ok) { wheel.shakeT = .5; return; }
+    SFX.confirm();
     wheel.state = 'opening'; wheel.dir = 1;
   }
   function wheelClose() {
@@ -4124,6 +4492,7 @@
     else if (it.n === 'CAREER MODE') { refreshCareer(); showScreen('scr-career'); }
     else if (it.n === 'LICENSE TESTS') { refreshLicense(); showScreen('scr-license'); }
     else if (it.n === 'GARAGE') { refreshGarage(); showScreen('scr-garage'); }
+    else if (it.n === 'PHOTO MODE') { photoFromWheel = true; startPhoto('garage'); }
     else if (it.n === 'OPTIONS') showScreen('scr-options');
   }
   function wheelTick(dt) {
@@ -4330,11 +4699,18 @@
   makeRow(optionRows, 'TRACTION ASSIST', () => settings.traction, (v) => { settings.traction = v; }, TRACTION.map((t) => t.name));
   makeRow(optionRows, 'TRANSMISSION', () => settings.manual ? 1 : 0, (v) => { settings.manual = v === 1; }, ['AUTOMATIC', 'MANUAL']);
   makeRow(optionRows, 'DARK MODE', () => settings.dark ? 1 : 0, (v) => { settings.dark = v === 1; applyTheme(); }, ['OFF', 'ON']);
+  makeRow(optionRows, 'ENGINE AUDIO', () => settings.sound ? 1 : 0, (v) => {
+    settings.sound = v === 1;
+    try { localStorage.setItem('gc-sound', settings.sound ? '1' : '0'); } catch (e) {}
+    if (settings.sound) SFX.unlock();
+    syncMuteUI();
+  }, ['OFF', 'ON']);
   makeRow(optionRows, 'TOUCH CONTROLS', () => settings.touch ? 1 : 0, (v) => {
     settings.touch = v === 1;
     try { localStorage.setItem('gc-touch-controls', settings.touch ? '1' : '0'); } catch (e) {}
   }, ['OFF', 'ON']);
   applyTheme();
+  syncMuteUI();
   // Reset Save button (wheel-rows holds plain rows; a wide wheel-btn fits better for this)
   const resetBtn = document.createElement('button');
   resetBtn.className = 'wheel-btn';
@@ -4868,8 +5244,13 @@
       $('replaybar').classList.remove('hidden');
       updateReplayBar();
     } else if (src === 'garage') {
-      refreshGarage();
-      showScreen('scr-garage');
+      if (photoFromWheel) {
+        photoFromWheel = false;
+        closeToWheel();
+      } else {
+        refreshGarage();
+        showScreen('scr-garage');
+      }
     }
   }
 
@@ -5468,9 +5849,104 @@
   });
 
   // =========================================================================
-  // MAIN LOOP
+  // TITLE SCREEN HANDSHAKE, QUERY PARAMS & MAIN LOOP
   // =========================================================================
+  function dismissTitle(startMode) {
+    if (!titleActive) return;
+    titleActive = false;
+    SFX.unlock();
+    SFX.confirm();
+    const titleEl = $('scr-title');
+    if (titleEl) titleEl.classList.remove('active');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (startMode === 'quick') {
+      wheel.active = false;
+      SFX.resetCountdown();
+      startArcadeRace();
+    } else {
+      wheel.active = true;
+      wheel.state = 'menu';
+      wheel.dir = 0;
+      wheel.tl = 0;
+    }
+  }
+
+  $('btnTitleStart').addEventListener('click', () => dismissTitle('menu'));
+  $('btnTitleQuickRace').addEventListener('click', () => dismissTitle('quick'));
+  $('btnUtilMute').addEventListener('click', (e) => {
+    toggleSound();
+    e.currentTarget.blur();
+  });
+  const btnUtilFs = $('btnUtilFs');
+  if (btnUtilFs) {
+    const syncFsLabel = () => {
+      btnUtilFs.textContent = document.fullscreenElement ? 'EXIT FS' : 'FULLSCREEN';
+    };
+    btnUtilFs.addEventListener('click', (e) => {
+      try {
+        if (!document.fullscreenElement) {
+          const p = document.documentElement.requestFullscreen?.();
+          if (p && p.catch) p.catch(() => {});
+        } else {
+          const p = document.exitFullscreen?.();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (err) {}
+      e.currentTarget.blur();
+    });
+    document.addEventListener('fullscreenchange', syncFsLabel);
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!titleActive) return;
+    if (e.code === 'Enter' || e.code === 'Space') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      dismissTitle('menu');
+    }
+  }, true);
+
   loadTrack(0);
+
+  // Support direct race deep links: ?track=N and ?autostart=1
+  (() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const trackParam = qs.get('track');
+      const autoParam = qs.get('autostart');
+      if (trackParam !== null) {
+        const idx = Number(trackParam);
+        if (Number.isInteger(idx) && idx >= 0 && idx < TRACKS.length) {
+          settings.track = idx;
+          arcade.zone = TRACKS[idx].zone;
+          arcade.track = idx;
+          titleActive = false;
+          const titleEl = $('scr-title');
+          if (titleEl) titleEl.classList.remove('active');
+          wheel.active = false;
+          SFX.resetCountdown();
+          startArcadeRace();
+          return;
+        }
+      }
+      if (autoParam === '1' || autoParam === 'true') {
+        titleActive = false;
+        const titleEl = $('scr-title');
+        if (titleEl) titleEl.classList.remove('active');
+        wheel.active = false;
+        SFX.resetCountdown();
+        startArcadeRace();
+      }
+    } catch (e) {}
+  })();
+
+  function syncBodyState() {
+    let st = 'playing';
+    if (titleActive) st = 'title';
+    else if (wheel.active || currentScreen) st = 'menu';
+    else if (paused) st = 'paused';
+    else if (race.state === 'finished' || trafficRun.over || (licenseTest.active && licenseTest.state === 'finished')) st = 'gameover';
+    if (document.body.dataset.state !== st) document.body.dataset.state = st;
+  }
 
   let lastTime = performance.now();
   function frame(now) {
@@ -5478,18 +5954,26 @@
     lastTime = now;
 
     updateTouchControls();
+    syncBodyState();
 
     if (replay.active) replay.letterbox = Math.min(1, replay.letterbox + dt * 2.4);
 
     if (wheel.active) {
       wheelTick(dt);
       finishbar.classList.add('hidden');
+      SFX.updateEngine(false, 0, 1, 0, false);
     } else {
       update(dt);
       updateWeather(dt);
       render();
       if (currentScreen === 'scr-dealer') drawDealerCar();
       finishbar.classList.toggle('hidden', replay.active || photo.active || race.state !== 'finished' || licenseTest.active);
+      const isDriving = !titleActive && !currentScreen && !paused && !photo.active &&
+        ((race.state === 'racing' && !licenseTest.active) || (licenseTest.active && licenseTest.state === 'running'));
+      const speedRatio = Math.min(1, player.speed / Math.max(1, CONFIG.MAX_SPEED));
+      const inp = getInput();
+      const screeching = isDriving && speedRatio > 0.35 && (inp.brake || Math.abs(player.steerVisual) > 0.72);
+      SFX.updateEngine(isDriving, player.rpm, player.gear, speedRatio, screeching);
     }
 
     requestAnimationFrame(frame);
