@@ -1,62 +1,74 @@
 <p align="center">
-  <img src="src/assets/images/hero_gran_circuit_1798291671382.jpg" alt="Gran Circuit 4 Hero Artwork" width="100%">
+  <img src="screenshots/race-night-city.png" alt="Gran Circuit 4 — Night City Race Gameplay" width="100%">
 </p>
 
 <h1 align="center">GRAN CIRCUIT 4</h1>
 
 <p align="center">
-  <strong>Open-source pseudo-3D grand touring browser racer — 15 circuits, 9 tunable cars, Career Mode, License Trials, Traffic Run, Free Drive, and Replay/Photo Studio.</strong>
+  <strong>Retro pseudo-3D HTML5 Canvas browser racer — 15 tracks, 9 cars, Career Mode, License Tests, Traffic Run, Free Drive, Dealership, Tuning, and Replay/Photo Mode.</strong>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-e63946.svg?style=for-the-badge" alt="License: GPL v3"></a>
-  <img src="https://img.shields.io/badge/Engine-HTML5%20Canvas%202D-161b22.svg?style=for-the-badge" alt="HTML5 Canvas 2D">
-  <img src="https://img.shields.io/badge/Audio-Web%20Audio%20Synth-161b22.svg?style=for-the-badge" alt="Web Audio API">
+  <a href="https://h1177111.github.io/gran-circuit/"><img src="https://img.shields.io/badge/Play%20Now-GitHub%20Pages-e63946.svg?style=for-the-badge" alt="Play on GitHub Pages"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-161b22.svg?style=for-the-badge" alt="License: GPL v3"></a>
+  <img src="https://img.shields.io/badge/Built%20With-HTML5%20Canvas%202D-161b22.svg?style=for-the-badge" alt="HTML5 Canvas 2D">
   <img src="https://img.shields.io/badge/Release-v1.0.0-ffb703.svg?style=for-the-badge" alt="Release v1.0.0">
 </p>
 
 ---
 
-## Play Online (Instant-Play GitHub Pages)
+## Play in Your Browser
 
-Opening the GitHub Pages URL goes **straight into Gran Circuit 4** (`index.html`) — full-screen, instant play in the browser with no extra landing page in the way. You can also jump straight into a race via `?autostart=1` or pick any circuit via `?track=0`–`14`.
+Open **[h1177111.github.io/gran-circuit](https://h1177111.github.io/gran-circuit/)** to jump straight into the game — full-screen, no install, zero dependencies.
 
-### Enable GitHub Pages in 3 Clicks
-1. Go to your repository **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main` (or run the **Deploy GitHub Pages** workflow). Your playable game goes live automatically!
+- Quick launch straight into a race: `?autostart=1`
+- Jump directly to a specific track (`0`–`14`): `?track=12`
 
-### Play Locally (Zero Build Required)
-Double-click `index.html` in any modern browser, or run the local dev server:
+### Run Locally
+Double-click `index.html` in any browser, or run the local dev server:
 
 ```bash
 npm install
 npm run dev
 ```
 
+### Enable GitHub Pages (One-Time Setup)
+If the **Deploy GitHub Pages** action says `Get Pages site failed`, turn Pages on once in your repo:
+1. Open **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Re-run the **Deploy GitHub Pages** workflow (or push a new commit).
+
+---
+
+## Actual In-Game Screenshots
+
+<p align="center">
+  <img src="screenshots/wheel-menu.png" alt="Gran Circuit 4 Wheel Menu" width="49%">
+  <img src="screenshots/race-coastal.png" alt="Gran Circuit 4 Coastal Circuit" width="49%">
+</p>
+<p align="center">
+  <img src="screenshots/race-snow.png" alt="Gran Circuit 4 Alpine Snow Circuit" width="49%">
+  <img src="screenshots/race-night-city.png" alt="Gran Circuit 4 Night City Circuit" width="49%">
+</p>
+
 ---
 
 ## Game Modes
 
-| Mode | What You Do |
+| Mode | Description |
 | :--- | :--- |
-| **Quick Race** | Pick any of 15 circuits across 5 zones, set Difficulty, Traction Control, and Starting Grid (P1–P7), and battle 6 AI rivals over 3 laps. |
-| **Career Mode** | Progress across 5 unlockable regions, rack up championship zone points, earn prize credits, and win exclusive championship cars. |
-| **License Tests** | 5 strict driving trials (**B-1** through **IB-1**) with Bronze, Silver, and Gold medal targets and prize payouts. |
-| **Free Drive** | An endless open road that smoothly shifts through all 5 biomes with a full day-to-sunset-to-night headlight cycle. |
-| **Traffic Run** | High-speed highway survival (**Endless**, **Time Trial**, **Two-Way**). Thread close passes at 240 km/h to stack combo multipliers. |
-| **Dealership & Garage** | Spend earned credits across 3 manufacturers (**Veloce Motors**, **Kestrel Works**, **Orion Automotive**) with 9 distinct cars. |
-| **Tuning Shop** | Upgrade **Engine, Tyres, Brakes, Suspension, Weight Reduction, and Turbo** (3 stages each) with real physics multipliers. |
-| **Replay & Photo Mode** | Rewatch races in Chase, TV, or Hood cameras, pause at any corner, frame custom angles, and export clean PNG snapshots. |
+| **Race** | Pick any of 15 tracks across 5 zones, set Difficulty, Traction Control, and Grid Position (P1–P7), and race 6 AI opponents over 3 laps. |
+| **Career** | Progress across 5 unlockable regions, earn championship zone points, win prize credits, and unlock prize cars. |
+| **License Tests** | 5 timed driving trials (**B-1** through **IB-1**) with Bronze, Silver, and Gold target times. |
+| **Free Drive** | Endless open road cycling through all 5 zones with a full day-to-night headlight cycle. |
+| **Traffic Run** | Endless, Time Trial, and Two-Way highway weaving with near-miss combo multipliers. |
+| **Dealership & Garage** | 9 buyable cars across 3 manufacturers (**Veloce Motors**, **Kestrel Works**, **Orion Automotive**). |
+| **Tuning Shop** | 6 upgrade categories (**Engine, Tyres, Brakes, Suspension, Weight, Turbo**), 3 stages each. |
+| **Replay & Photo Mode** | Chase, TV, and Hood replay cameras plus free-angle PNG photo capture. |
 
 ---
 
 ## 5 Zones · 15 Circuits
-
-<p align="center">
-  <img src="src/assets/images/zone_night_city_1798291670427.jpg" alt="Night City Expressway" width="49%">
-  <img src="src/assets/images/zone_alpine_snow_1798291672001.jpg" alt="Alpine Snow Pass" width="49%">
-</p>
 
 - **Coastal** (`Clear`) — Coast Loop · Harbor Sprint · Cape Dash
 - **Forest** (`Clear`) — Pine Valley · Moss Circuit · Timber Loop
@@ -66,11 +78,7 @@ npm run dev
 
 ---
 
-## Manufacturer Showroom
-
-<p align="center">
-  <img src="src/assets/images/showroom_garage_1798291672166.jpg" alt="Showroom Prototype" width="100%">
-</p>
+## Cars
 
 | Manufacturer | Model | Price | Power | Weight | Handling | Grip |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -90,30 +98,27 @@ npm run dev
 
 | Action | Keyboard | Mobile / Touch |
 | :--- | :--- | :--- |
-| **Accelerate / Brake** | `W` / `S` or `↑` / `↓` | On-screen `GAS` / `BRAKE` pedals |
+| **Gas / Brake** | `W` / `S` or `↑` / `↓` | On-screen `GAS` / `BRAKE` pedals |
 | **Steer** | `A` / `D` or `←` / `→` | On-screen `◀` / `▶` buttons |
-| **Handbrake / Drift** | `Space` | `BRAKE` pedal |
-| **Manual Shifting** | `Q` (Down) / `E` (Up) | On-screen `−` / `+` paddles |
-| **Toggle Engine Audio** | `M` | Top-right `SFX` button |
+| **Handbrake** | `Space` | `BRAKE` pedal |
+| **Manual Shift** | `Q` (Down) / `E` (Up) | On-screen `−` / `+` paddles |
+| **Mute Audio** | `M` | Top-right `SFX` button |
 | **Pause / Back** | `P` / `Esc` | Top-right `❚❚` button |
 | **Replay / Camera / Photo** | `V` / `C` / `F` | On-screen toolbar |
 
 ---
 
-## Releases & Versioning
+## Releases
 
-See [`CHANGELOG.md`](CHANGELOG.md) for the full version history and [`RELEASES.md`](RELEASES.md) for release notes and automated GitHub Release tagging instructions:
+See [`CHANGELOG.md`](CHANGELOG.md) and [`RELEASES.md`](RELEASES.md). Push a version tag to trigger `.github/workflows/release.yml` and automatically build a downloadable ZIP release:
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Pushing any `v*` tag triggers `.github/workflows/release.yml`, which automatically packages a downloadable standalone ZIP bundle and creates a GitHub Release.
-
 ---
 
 ## License — GNU GPL v3.0
 
-Gran Circuit 4 is free, open-source software licensed under the **GNU General Public License v3.0** (`LICENSE`).
-Fork it, mod it, add new tracks or cars, study the pseudo-3D road projection math, or remix it however you want — just keep your modifications open under GPLv3.
+Licensed under the **GNU General Public License v3.0** ([`LICENSE`](LICENSE)). Everyone is free to use, study, mod, fork, and redistribute the code under GPLv3.
